@@ -33,6 +33,11 @@ depends=('ffmpeg' 'gcc-libs' 'glibc' 'libxkbcommon' 'libpipewire' 'systemd-libs'
 # tag in Cargo.toml), so `cargo fetch` needs git available.
 # clang: libpipewire-sys uses bindgen at build time.
 makedepends=('cargo' 'git' 'clang')
+# makepkg turns on LTO by default, which adds -flto=auto to CFLAGS. The C code
+# that libwebp-sys and libspa compile then holds GCC LTO data only, which
+# rust-lld cannot read, and the link fails with undefined symbols (WebPEncode,
+# spa_format_parse_libspa_rs).
+options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$_version.tar.gz")
 sha256sums=('SKIP')
 
