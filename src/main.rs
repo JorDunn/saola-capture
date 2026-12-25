@@ -1,4 +1,4 @@
-//! `saola-capture` entry point: parses the CLI and dispatches to one of the
+//! `skuggsja` entry point: parses the CLI and dispatches to one of the
 //! three run modes described in `CLAUDE.md` — `daemon`, `window`, or one of
 //! the CLI verbs (`shot`, `record`, `pick-color`, `open`).
 //!
@@ -112,7 +112,7 @@ fn report(result: Result<String, CliRunError>) -> ExitCode {
             ExitCode::SUCCESS
         }
         Err(err) => {
-            eprintln!("saola-capture: {err}");
+            eprintln!("skuggsja: {err}");
             ExitCode::FAILURE
         }
     }
@@ -299,7 +299,7 @@ fn run_clipboard_serve(mime: &str) -> ExitCode {
     match storage::run_clipboard_serve(mime) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("saola-capture: clipboard-serve: {err}");
+            eprintln!("skuggsja: clipboard-serve: {err}");
             ExitCode::FAILURE
         }
     }
@@ -363,7 +363,7 @@ fn run_record(config_dir: Option<&Path>, args: cli::RecordArgs) -> Result<String
         // `dbus::CaptureService::resolve_audio`, which documents why that
         // cannot be reported back through this call).
         Ok(format!(
-            "recording started (preset={}, audio={}) — stop it with `saola-capture record stop`",
+            "recording started (preset={}, audio={}) — stop it with `skuggsja record stop`",
             options.preset,
             options.audio.map(|audio| audio.as_str()).unwrap_or("none"),
         ))
@@ -407,7 +407,7 @@ fn run_record_dry_run(
     let cursor = CursorMode::from_cursor_option(config.cursor);
 
     eprintln!(
-        "saola-capture: dry run: casting {target} (cursor {cursor:?}, preset {} — the preset is \
+        "skuggsja: dry run: casting {target} (cursor {cursor:?}, preset {} — the preset is \
          logged for completeness only; a dry run never starts an encoder)",
         options.preset
     );
@@ -418,7 +418,7 @@ fn run_record_dry_run(
     // contacts.
     if let Some(audio) = options.audio {
         eprintln!(
-            "saola-capture: dry run: --audio {audio} is ignored — a dry run negotiates video only \
+            "skuggsja: dry run: --audio {audio} is ignored — a dry run negotiates video only \
              and writes nothing"
         );
     }
@@ -478,7 +478,7 @@ fn run_window(action: Option<&cli::WindowAction>) -> ExitCode {
     match modules::app::run(mode) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("saola-capture: window: {err}");
+            eprintln!("skuggsja: window: {err}");
             ExitCode::FAILURE
         }
     }
@@ -504,6 +504,9 @@ fn run_daemon() -> ExitCode {
     let theme = Theme::saola();
     let default_font = saola_theme::convert::ui_font(&theme);
 
+    // `"saola-capture"` is the app-wide layer-shell namespace, not the
+    // program's name. The Midgard naming rule has not settled namespaces yet,
+    // so this one and the two per-surface ones below keep their old form.
     let result = daemon(Daemon::boot, "saola-capture", Daemon::update, Daemon::view)
         .subscription(Daemon::subscription)
         .theme(Daemon::theme)
@@ -553,7 +556,7 @@ fn run_daemon() -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("saola-capture: daemon: {err}");
+            eprintln!("skuggsja: daemon: {err}");
             ExitCode::FAILURE
         }
     }
@@ -833,7 +836,7 @@ impl Daemon {
                     modules::toast::Action::Open(path) => {
                         if let Err(err) = spawn_editor(&path) {
                             eprintln!(
-                                "saola-capture: daemon: could not open the editor for {}: {err}",
+                                "skuggsja: daemon: could not open the editor for {}: {err}",
                                 path.display()
                             );
                         }
@@ -845,7 +848,7 @@ impl Daemon {
                     modules::toast::Action::OpenDir(path) => {
                         if let Err(err) = open_containing_dir(&path) {
                             eprintln!(
-                                "saola-capture: daemon: could not open the folder containing {}: \
+                                "skuggsja: daemon: could not open the folder containing {}: \
                                  {err}",
                                 path.display()
                             );
@@ -1184,7 +1187,7 @@ impl Daemon {
                 .is_err()
             {
                 eprintln!(
-                    "saola-capture: daemon: could not refuse a second region selection — the \
+                    "skuggsja: daemon: could not refuse a second region selection — the \
                      caller is gone"
                 );
             }
@@ -1236,7 +1239,7 @@ impl Daemon {
         if let Some(mut reply) = self.overlay_reply.take() {
             if reply.try_send(outcome).is_err() {
                 eprintln!(
-                    "saola-capture: daemon: the region selection finished but nobody was \
+                    "skuggsja: daemon: the region selection finished but nobody was \
                      waiting for it (the caller gave up or exited)"
                 );
             }
@@ -1408,7 +1411,7 @@ fn overlay_event_subscription() -> Subscription<Message> {
     })
 }
 
-/// Spawns `saola-capture window edit <path>` detached — a toast click
+/// Spawns `skuggsja window edit <path>` detached — a toast click
 /// (PLAN.md Stage 6, task 2). Same shape as `dbus::spawn_daemon_detached`
 /// and `storage::spawn_clipboard_helper`: `current_exe()`, redirected
 /// stdio, dropped `Child` handle. The window process is still Stage 9's
@@ -1624,22 +1627,22 @@ impl ShutdownReason {
     fn log(&self) {
         match self {
             ShutdownReason::Signal => {
-                eprintln!("saola-capture: daemon: received SIGTERM/SIGINT — shutting down");
+                eprintln!("skuggsja: daemon: received SIGTERM/SIGINT — shutting down");
             }
             ShutdownReason::AlreadyRunning => {
                 eprintln!(
-                    "saola-capture: daemon: another instance already owns {} — exiting",
+                    "skuggsja: daemon: another instance already owns {} — exiting",
                     dbus::SERVICE_NAME
                 );
             }
             ShutdownReason::DBusUnavailable(err) => {
                 eprintln!(
-                    "saola-capture: daemon: could not serve {}: {err}",
+                    "skuggsja: daemon: could not serve {}: {err}",
                     dbus::SERVICE_NAME
                 );
             }
             ShutdownReason::TrayQuit => {
-                eprintln!("saola-capture: daemon: quit via the tray menu — shutting down");
+                eprintln!("skuggsja: daemon: quit via the tray menu — shutting down");
             }
         }
     }
@@ -1772,14 +1775,14 @@ fn shutdown_signal_stream() -> impl Stream<Item = Message> {
         let mut sigterm = match signal(SignalKind::terminate()) {
             Ok(signal) => signal,
             Err(err) => {
-                eprintln!("saola-capture: daemon: could not install a SIGTERM handler: {err}");
+                eprintln!("skuggsja: daemon: could not install a SIGTERM handler: {err}");
                 return;
             }
         };
         let mut sigint = match signal(SignalKind::interrupt()) {
             Ok(signal) => signal,
             Err(err) => {
-                eprintln!("saola-capture: daemon: could not install a SIGINT handler: {err}");
+                eprintln!("skuggsja: daemon: could not install a SIGINT handler: {err}");
                 return;
             }
         };

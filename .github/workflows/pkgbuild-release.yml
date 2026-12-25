@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to attach to (e.g. saola-capture-v0.1.0)"
+        description: "Release tag to attach to (e.g. v0.1.0-dev.2)"
         required: true
 
 permissions:
@@ -32,12 +32,13 @@ jobs:
         env:
           TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
         run: |
-          case "$TAG" in
-            saola-capture-v*) ;;
-            *) echo "Not a saola-capture release tag: $TAG" >&2; exit 1 ;;
-          esac
+          # The optional part is a prerelease, such as -dev.2.
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Not a release tag (v<major>.<minor>.<patch>[-<prerelease>]): $TAG" >&2
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "pkgver=${TAG#saola-capture-v}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
@@ -46,13 +47,13 @@ jobs:
       - name: Generate PKGBUILD
         env:
           TAG: ${{ steps.tag.outputs.tag }}
-          PKGVER: ${{ steps.tag.outputs.pkgver }}
+          VERSION: ${{ steps.tag.outputs.version }}
         run: |
           # Checksum the same tarball the PKGBUILD's source= line points at,
           # so what ships is exactly what makepkg will verify.
           url="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${TAG}.tar.gz"
           sha=$(curl -sSfL "$url" | sha256sum | cut -d' ' -f1)
-          sed -e "s/@PKGVER@/$PKGVER/" \
+          sed -e "s/@VERSION@/$VERSION/" \
               -e "s/^sha256sums=.*/sha256sums=('$sha')/" \
               contrib/aur/PKGBUILD > PKGBUILD
           bash -n PKGBUILD

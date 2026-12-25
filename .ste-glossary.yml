@@ -1,4 +1,4 @@
-name: saola-capture
+name: skuggsja
 # Technical Names — product, protocol, tool, and format names; CLI verbs,
 # subcommands, and flags; config-file keys; file/format extensions; and other
 # domain nouns this project's docs use as fixed technical vocabulary rather
@@ -8,7 +8,7 @@ technical_nouns:
   - word: saola
     approved_meaning: The Saola desktop environment and its project family name.
   - word: capture
-    approved_meaning: The action of making a screenshot or a screen recording, or the Saola Capture app itself.
+    approved_meaning: The action of making a screenshot or a screen recording, or the Skuggsja app itself.
     inflections: [captures, captured, capturing]
   - word: niri
     approved_meaning: The niri Wayland compositor.
@@ -49,7 +49,7 @@ technical_nouns:
   - word: kdl
     approved_meaning: The KDL config-file language niri uses.
   - word: toml
-    approved_meaning: The TOML config-file language Saola Capture uses.
+    approved_meaning: The TOML config-file language Skuggsja uses.
   - word: sh
     approved_meaning: A shell command-line example.
   - word: opus
@@ -88,7 +88,7 @@ technical_nouns:
   - word: window
     approved_meaning: A rectangular area that shows one app's content.
   - word: daemon
-    approved_meaning: The background service process (`saola-capture daemon`).
+    approved_meaning: The background service process (`skuggsja daemon`).
   - word: overlay
     approved_meaning: The on-screen box you drag to select a region.
   - word: notice
@@ -403,7 +403,7 @@ technical_nouns:
   - word: config.kdl
     approved_meaning: niri's own config file name.
   - word: capture.toml
-    approved_meaning: Saola Capture's config file name.
+    approved_meaning: Skuggsja's config file name.
   - word: ~/.config
     approved_meaning: The user's config directory.
   - word: ~/pictures

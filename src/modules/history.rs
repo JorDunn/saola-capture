@@ -957,7 +957,7 @@ mod tests {
     impl TempDir {
         fn new(label: &str) -> Self {
             let dir = std::env::temp_dir().join(format!(
-                "saola-capture-history-test-{label}-{}-{}",
+                "skuggsja-history-test-{label}-{}-{}",
                 std::process::id(),
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)

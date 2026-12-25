@@ -497,7 +497,7 @@ impl CaptureBackend for ScreencopyBackend {
 /// ever writing over each other's file.
 fn window_screenshot_temp_path(window_id: u64) -> std::path::PathBuf {
     std::env::temp_dir().join(format!(
-        "saola-capture-window-{}-{window_id}.png",
+        "skuggsja-window-{}-{window_id}.png",
         std::process::id()
     ))
 }
@@ -712,7 +712,7 @@ impl Session {
         let niri = niri_logical_outputs();
         if niri.is_none() {
             eprintln!(
-                "saola-capture: could not read output geometry from niri \
+                "skuggsja: could not read output geometry from niri \
                  (is $NIRI_SOCKET set?) — falling back to wl_output's integer scale, \
                  which is approximate on a fractionally-scaled output"
             );
@@ -1029,7 +1029,7 @@ fn shm_file(len: usize) -> Result<File, io::Error> {
     // SAFETY: `memfd_create` reads a NUL-terminated name (a `c"..."`
     // literal is exactly that, with a lifetime covering the call) and
     // returns a new fd or -1. No pointer we own is retained by the kernel.
-    let raw = unsafe { libc::memfd_create(c"saola-capture".as_ptr(), libc::MFD_CLOEXEC) };
+    let raw = unsafe { libc::memfd_create(c"skuggsja".as_ptr(), libc::MFD_CLOEXEC) };
     if raw < 0 {
         return Err(io::Error::last_os_error());
     }
@@ -1675,7 +1675,7 @@ mod tests {
     #[test]
     fn read_with_retry_succeeds_immediately_when_the_file_is_already_there() {
         let path = std::env::temp_dir().join(format!(
-            "saola-capture-test-retry-immediate-{}.png",
+            "skuggsja-test-retry-immediate-{}.png",
             std::process::id()
         ));
         fs::write(&path, b"already here").expect("write");
@@ -1692,7 +1692,7 @@ mod tests {
     #[test]
     fn read_with_retry_survives_a_file_that_appears_a_moment_later() {
         let path = std::env::temp_dir().join(format!(
-            "saola-capture-test-retry-delayed-{}-{:?}.png",
+            "skuggsja-test-retry-delayed-{}-{:?}.png",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -1725,7 +1725,7 @@ mod tests {
     #[test]
     fn read_with_retry_gives_up_and_reports_a_clean_error() {
         let path = std::env::temp_dir().join(format!(
-            "saola-capture-test-retry-never-{}-{:?}.png",
+            "skuggsja-test-retry-never-{}-{:?}.png",
             std::process::id(),
             std::thread::current().id()
         ));

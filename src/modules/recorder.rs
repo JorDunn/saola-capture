@@ -109,7 +109,7 @@ impl std::fmt::Display for RecorderError {
         match self {
             RecorderError::AlreadyRecording => write!(
                 f,
-                "a recording is already in progress — stop it first (saola-capture record stop)"
+                "a recording is already in progress — stop it first (skuggsja record stop)"
             ),
             RecorderError::NotRecording => write!(f, "nothing is recording"),
             RecorderError::AlreadyStopping => {
@@ -387,7 +387,7 @@ fn seal_last_frame(sink: &mut dyn EncoderSink, last: Option<&VideoFrame>) {
     };
     if let Err(err) = sink.write_video(&frame.bytes) {
         eprintln!(
-            "saola-capture: recorder: could not write the closing frame ({err}) — the recording \
+            "skuggsja: recorder: could not write the closing frame ({err}) — the recording \
              is saved, but its video may be shorter than its audio"
         );
     }

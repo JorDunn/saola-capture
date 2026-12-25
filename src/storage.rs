@@ -152,7 +152,7 @@ pub struct SavedCapture {
 pub enum ClipboardOwner {
     /// This process serves it (a background thread). For the daemon.
     ThisProcess,
-    /// A detached `saola-capture clipboard-serve` child serves it. For
+    /// A detached `skuggsja clipboard-serve` child serves it. For
     /// short-lived CLI processes.
     DetachedHelper,
 }
@@ -261,7 +261,7 @@ fn save_capture_indexing_to(
         };
         if let Err(err) = copy_to_clipboard(&clipboard_bytes, clipboard) {
             eprintln!(
-                "saola-capture: saved {} but could not copy it to the clipboard: {err}",
+                "skuggsja: saved {} but could not copy it to the clipboard: {err}",
                 path.display()
             );
         }
@@ -279,7 +279,7 @@ fn save_capture_indexing_to(
         // `copy = true` window shot needs no extra code here at all.
         if let Err(err) = clear_clipboard() {
             eprintln!(
-                "saola-capture: saved {} but could not clear the clipboard niri's window \
+                "skuggsja: saved {} but could not clear the clipboard niri's window \
                  screenshot left behind: {err}",
                 path.display()
             );
@@ -309,7 +309,7 @@ fn save_capture_indexing_to(
         )),
     };
     if let Err(err) = indexed {
-        eprintln!("saola-capture: could not update the capture history index: {err}");
+        eprintln!("skuggsja: could not update the capture history index: {err}");
     }
 
     Ok(SavedCapture {
@@ -732,7 +732,7 @@ fn serve_text_in_process(text: &str) -> Result<(), io::Error> {
         .map_err(io::Error::other)
 }
 
-/// Spawns `saola-capture clipboard-serve --mime <mime>` detached and pipes it
+/// Spawns `skuggsja clipboard-serve --mime <mime>` detached and pipes it
 /// `bytes`. The child then owns the selection for as long as it holds it,
 /// outliving this process — see [`crate::cli::Command::ClipboardServe`].
 ///
@@ -1029,7 +1029,7 @@ mod tests {
     impl TempDir {
         fn new(tag: &str) -> Self {
             let path = std::env::temp_dir().join(format!(
-                "saola-capture-test-{tag}-{}-{:?}",
+                "skuggsja-test-{tag}-{}-{:?}",
                 std::process::id(),
                 std::thread::current().id()
             ));

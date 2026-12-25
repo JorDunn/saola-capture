@@ -4,7 +4,10 @@ max_retries: 1
 on_failure: halt
 ---
 
-# saola-capture — screenshots and screen recording for the Saola DE (v0.1)
+# skuggsja — screenshots and screen recording for the Midgard DE (v0.1)
+
+> The program is `skuggsja` (alias `midgard-capture`); up to 0.1.0-dev.1 it was
+> called `saola-capture`. The stages below keep the names they landed with.
 
 ## Context
 
@@ -71,7 +74,7 @@ HEVC-in-MKV and AV1 for video; popular formats as the app matures.
 
 **Decisions made with the user:**
 
-- **Notifications**: saola-capture renders its own layer-shell toast per the
+- **Notifications**: skuggsja renders its own layer-shell toast per the
   style guide's notification card (§6) and timing (§5). Clicking it opens the
   editor. Every capture also broadcasts `io.nodetwo.Midgard.Capture1` signals so a
   future saola-notifications can take over rendering; a config kill-switch
@@ -87,7 +90,7 @@ HEVC-in-MKV and AV1 for video; popular formats as the app matures.
   arrow, rect, ellipse, freehand, text, numbered steps, blur/pixelate);
   capture history library; color picker; delayed capture; GIF/animated-WebP
   export.
-- **CLI is a first-class scriptable interface**: e.g. `saola-capture shot
+- **CLI is a first-class scriptable interface**: e.g. `skuggsja shot
   --fullscreen --format=webp --output=$HOME/Pictures`, printing the saved
   path to stdout. `--no-daemon` captures fully in-process (headless, no
   flash/toast) for scripts; interactive pickers require the daemon.
@@ -144,7 +147,7 @@ rules, and Boundaries). Stages that touch UI must also read
 
 **One binary crate, three run modes** dispatched in `main.rs`:
 
-1. **`saola-capture daemon`** — the long-running heart: an `iced_layershell`
+1. **`skuggsja daemon`** — the long-running heart: an `iced_layershell`
    `build_pattern::daemon` (copy the panel's `SurfaceRole` registry pattern
    from `~/Developer/saola-panel/src/main.rs`) owning every layer-shell
    surface (selection overlay, flash, toast stack, optional recording chip),
@@ -152,7 +155,7 @@ rules, and Boundaries). Stages that touch UI must also read
    `io.nodetwo.Midgard.Capture1` bus name. Recording state lives here and survives
    everything else. Autostarted via niri `spawn-at-startup` (printed for
    Jordan in Stage 17).
-2. **`saola-capture window [edit <path>]`** — a separate process: a plain
+2. **`skuggsja window [edit <path>]`** — a separate process: a plain
    iced multi-window app (main window with Screenshot/Record modes, history
    library, annotation editor) on `Surface::Paper` as a regular niri
    toplevel. It is a D-Bus client of the daemon: capture buttons call the
@@ -170,7 +173,7 @@ rules, and Boundaries). Stages that touch UI must also read
    headless via the same library code.
 
 ```
-saola-capture/
+skuggsja/
 ├── Cargo.toml                  # survey essays on every non-trivial dep
 ├── src/
 │   ├── main.rs                 # mode dispatch: daemon / window / CLI verbs
@@ -211,7 +214,7 @@ New capture or encode paths go **behind these traits, never around them**:
 
 ### Data flows (binding)
 
-- **PrintScr**: niri bind spawns `saola-capture shot --fullscreen` → D-Bus →
+- **PrintScr**: niri bind spawns `skuggsja shot --fullscreen` → D-Bus →
   daemon: screencopy frame → RGBA → WebP (+PNG if configured) → save +
   clipboard → flash surface → toast with thumbnail → `CaptureTaken(path,
   kind)` signal.
@@ -230,7 +233,7 @@ New capture or encode paths go **behind these traits, never around them**:
   `EncoderSink` (ffmpeg child: rawvideo stdin, `hwupload,hevc_vaapi`,
   MKV) → SNI item shows recording; stop (tray/CLI) → drain → `finish()` →
   toast + `RecordingFinished(path)`.
-- **Toast click**: spawn detached `saola-capture window edit <path>`
+- **Toast click**: spawn detached `skuggsja window edit <path>`
   (screenshots) or open the containing directory (videos, until the editor
   learns video) → toast dismissed.
 

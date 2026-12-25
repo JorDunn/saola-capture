@@ -472,9 +472,9 @@ impl CastSession {
         // are the real capability test).
         match screencast.version().await {
             Ok(version) => {
-                eprintln!("saola-capture: screencast: Mutter.ScreenCast version {version}")
+                eprintln!("skuggsja: screencast: Mutter.ScreenCast version {version}")
             }
-            Err(err) => eprintln!("saola-capture: screencast: could not read Version: {err}"),
+            Err(err) => eprintln!("skuggsja: screencast: could not read Version: {err}"),
         }
 
         let session_path = screencast
@@ -585,13 +585,13 @@ impl CastSession {
         let parameters = match stream.parameters().await {
             Ok(map) => decode_stream_parameters(&map),
             Err(err) => {
-                eprintln!("saola-capture: screencast: could not read Stream.Parameters: {err}");
+                eprintln!("skuggsja: screencast: could not read Stream.Parameters: {err}");
                 None
             }
         };
 
         eprintln!(
-            "saola-capture: screencast: {target} → session {} stream {} node {node_id}{}",
+            "skuggsja: screencast: {target} → session {} stream {} node {node_id}{}",
             session_path.as_str(),
             stream_path.as_str(),
             match parameters {
@@ -659,13 +659,13 @@ impl CastSession {
     pub async fn close(mut self) {
         if self.closed() {
             eprintln!(
-                "saola-capture: screencast: session was already closed by the compositor — not \
+                "skuggsja: screencast: session was already closed by the compositor — not \
                  calling Stop"
             );
             return;
         }
         if let Err(err) = self.session.stop().await {
-            eprintln!("saola-capture: screencast: Session.Stop failed: {err}");
+            eprintln!("skuggsja: screencast: Session.Stop failed: {err}");
         }
     }
 }
@@ -950,7 +950,7 @@ impl PipeWireStream {
         let _ = self.stop.send(LoopCommand::Stop);
         if let Some(thread) = self.thread.take() {
             if thread.join().is_err() {
-                eprintln!("saola-capture: screencast: the PipeWire thread panicked while stopping");
+                eprintln!("skuggsja: screencast: the PipeWire thread panicked while stopping");
             }
         }
     }
@@ -1053,7 +1053,9 @@ fn stream_thread(
         *pipewire::keys::MEDIA_ROLE => "Screen",
     };
 
-    let stream = match pipewire::stream::StreamBox::new(&core, "saola-capture", properties) {
+    // The stream's name is visible to every PipeWire client, so it says what
+    // the app does and not what the program is called (Midgard naming rule).
+    let stream = match pipewire::stream::StreamBox::new(&core, "Midgard Capture", properties) {
         Ok(stream) => stream,
         Err(err) => {
             let _ = control.send(CastControl::Error(format!(
@@ -1088,7 +1090,7 @@ fn stream_thread(
         .state_changed({
             let main_loop = main_loop.clone();
             move |_stream, state, old, new| {
-                eprintln!("saola-capture: screencast: pipewire stream {old:?} -> {new:?}");
+                eprintln!("skuggsja: screencast: pipewire stream {old:?} -> {new:?}");
                 if let pipewire::stream::StreamState::Error(message) = &new {
                     state.fail(format!("the PipeWire stream failed: {message}"));
                     main_loop.quit();
@@ -1168,7 +1170,7 @@ fn stream_thread(
     main_loop.run();
 
     if let Err(err) = stream.disconnect() {
-        eprintln!("saola-capture: screencast: pw_stream_disconnect failed: {err}");
+        eprintln!("skuggsja: screencast: pw_stream_disconnect failed: {err}");
     }
     // Explicit rather than implicit: the listener holds the user data (and
     // therefore every dmabuf mapping), so dropping it here unmaps everything
@@ -1211,7 +1213,7 @@ fn on_param_changed(
     };
     if media_type != MediaType::Video || media_subtype != MediaSubtype::Raw {
         state.fail(format!(
-            "the cast negotiated {media_type:?}/{media_subtype:?}, but saola-capture only \
+            "the cast negotiated {media_type:?}/{media_subtype:?}, but skuggsja only \
              consumes raw video"
         ));
         return;
@@ -1288,7 +1290,7 @@ fn on_process(stream: &pipewire::stream::Stream, state: &mut StreamState) {
 
     if data.type_() != DataType::DmaBuf {
         state.fail(format!(
-            "the cast produced a {:?} buffer; saola-capture implements only the dmabuf/LINEAR \
+            "the cast produced a {:?} buffer; skuggsja implements only the dmabuf/LINEAR \
              path, because niri refuses shm at both the format and the buffer-allocation layer \
              (CAPTURE-RESEARCH §2.1/D4)",
             data.type_()
@@ -1388,7 +1390,7 @@ fn on_process(stream: &pipewire::stream::Stream, state: &mut StreamState) {
             // encoder leaves evidence without flooding the journal.
             if dropped <= 3 || dropped.is_multiple_of(60) {
                 eprintln!(
-                    "saola-capture: screencast: frame queue full, dropped frame ({dropped} so far)"
+                    "skuggsja: screencast: frame queue full, dropped frame ({dropped} so far)"
                 );
             }
         }
@@ -1487,7 +1489,7 @@ fn dma_buf_sync(fd: RawFd, flags: u64) {
     let result = unsafe { libc::ioctl(fd, DMA_BUF_IOCTL_SYNC, &mut sync) };
     if result != 0 {
         eprintln!(
-            "saola-capture: screencast: DMA_BUF_IOCTL_SYNC failed: {}",
+            "skuggsja: screencast: DMA_BUF_IOCTL_SYNC failed: {}",
             std::io::Error::last_os_error()
         );
     }

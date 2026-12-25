@@ -441,7 +441,7 @@ fn list_devices(flag: &str) -> Vec<PulseDevice> {
         .output();
 
     let Ok(output) = output else {
-        eprintln!("saola-capture: audio: could not run `ffmpeg {flag} pulse` to list devices");
+        eprintln!("skuggsja: audio: could not run `ffmpeg {flag} pulse` to list devices");
         return Vec::new();
     };
 

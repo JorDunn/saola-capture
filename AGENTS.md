@@ -1,7 +1,9 @@
-# AGENTS.md — saola-capture
+# AGENTS.md — skuggsja
 
-Screenshot and screen-recording app for the Saola desktop environment,
-targeting the **niri** compositor. One binary, three run modes: **daemon**
+Screenshot and screen-recording app for the Midgard desktop environment
+(called Saola before), targeting the **niri** compositor. The crate, program
+and package are `skuggsja`; `midgard-capture` is its alias. One binary, three
+run modes: **daemon**
 (iced_layershell multi-surface daemon owning the selection overlay, camera
 flash, toast stack, tray item, capture engine, recording pipeline, and the
 `io.nodetwo.Midgard.Capture1` bus name), **window** (a separate-process iced app: main
@@ -13,6 +15,20 @@ window, history library, annotation editor), and **CLI verbs** (`shot`,
 architecture, dependencies, or conventions updates this file in the same
 stage and says so in its handoff. A stale AGENTS.md is a bug.
 
+> **2026-12-25, issue #3**: the app is now `skuggsja`, with
+> `midgard-capture` as an alias (a symlink in the package).
+> `SAOLA_CAPTURE_FFMPEG_LOGLEVEL` is now `MIDGARD_CAPTURE_FFMPEG_LOGLEVEL`.
+> Release tags are `v<version>`; the old `saola-capture-v*` tags stay, and
+> `release-plz.yml` carries a bridge between the two until the release after
+> 0.1.0-dev.1 is out. The window title, the tray title and menu, the toast
+> label and the PipeWire stream say `Midgard Capture`, and the tray item's
+> `Id` is `io.nodetwo.Midgard.Capture`, because other programs can match on
+> these and the program's own name must not be in them. Nothing reads an old
+> name. The layer-shell namespaces (`saola-capture`, `saola-capture-overlay`,
+> `saola-capture-countdown`), `~/.config/saola`, `$SAOLA_CONFIG_DIR` and
+> `~/.local/share/saola/capture` keep theirs. The stage records below keep the
+> names of their time. The local checkout folder is still `saola-capture`.
+>
 > **2026-12-25, issue #2**: the D-Bus prefix changed from `io.saola` to
 > `io.nodetwo.Midgard` (bus name, interface and object path). Methods, signals,
 > properties and their signatures are unchanged, and the old names are neither
@@ -557,7 +573,7 @@ cargo run -- record start --region         # Stage 12: interactive — reuses th
 cargo run -- record start --region --geometry 640x480+100+100  # scriptable, skips the overlay
 cargo run -- record start --window         # Stage 12: the focused window, no crop
 cargo run -- record start --window --window-id 5  # scriptable: an explicit niri-ipc window id
-SAOLA_CAPTURE_FFMPEG_LOGLEVEL=verbose cargo run -- daemon   # the daemon's ffmpeg children run at
+MIDGARD_CAPTURE_FFMPEG_LOGLEVEL=verbose cargo run -- daemon   # the daemon's ffmpeg children run at
                                    # -loglevel warning by default; `verbose` is what prints the
                                    # `Using VAAPI entrypoint VAEntrypointEncSlice (6).` line that
                                    # *proves* a recording was hardware-encoded (CAPTURE-RESEARCH §3.1)
@@ -592,7 +608,7 @@ confirm) and, per recording, Export GIF/Export WebP
 (`src/encode/export.rs`, ffmpeg's two-pass `palettegen`/`paletteuse` for
 GIF, one-pass `libwebp_anim` for animated WebP).
 
-There is also a **hidden** verb, `saola-capture clipboard-serve --mime
+There is also a **hidden** verb, `skuggsja clipboard-serve --mime
 image/png`, which reads bytes on stdin and serves them as the Wayland
 selection until something else claims it. It is an implementation detail of
 `--no-daemon` captures (a Wayland "copy" needs a live process to answer paste
@@ -1160,7 +1176,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
   debug binary, and at opt-level 0 the per-screenshot encoders (vendored C
   libwebp via `cc`, `image`'s PNG/deflate stack) cost ~4.8 s per shot —
   measured 2026-08-08 as the entire cause of a "4-second screenshot" bug.
-  With the override the same shot is sub-second; `saola-capture`'s own code
+  With the override the same shot is sub-second; `skuggsja`'s own code
   stays unoptimized and debuggable. Full essay in `Cargo.toml`.
 - **Dependency surveys**: every non-trivial dependency carries a dated
   `Cargo.toml` comment essay — alternatives considered and why they lost.
@@ -1691,7 +1707,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
     The player's own A/V sync is the irreducible error term; the player-free
     cross-check is ffmpeg's `-loglevel info` input dump, which prints each
     input's absolute `start` wallclock —
-    `SAOLA_CAPTURE_FFMPEG_LOGLEVEL=info` on the test daemon, and the file's
+    `MIDGARD_CAPTURE_FFMPEG_LOGLEVEL=info` on the test daemon, and the file's
     start-offset desync *is* `audio_start − video_start`.
   - **Recording the microphone is the one thing to do sparingly**: a few
     seconds, only to prove the path negotiates and produces a valid Opus
@@ -1718,7 +1734,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
   `busctl --user introspect io.nodetwo.Midgard.Capture1 /io/nodetwo/Midgard/Capture1` against an
   isolated test daemon (confirms this crate's *own* `PickColor() -> (ddd)`
   is unaffected). Whoever next needs to verify the interactive half end to
-  end should run `saola-capture pick-color` themselves, present, ready to
+  end should run `skuggsja pick-color` themselves, present, ready to
   click or Escape — the same posture Stage 7's overlay and Stage 13's
   microphone recording already established for "needs a human, not a
   script".
@@ -1732,10 +1748,12 @@ PLAN.md's Architecture section is binding; read it first. Summary:
 `.github/workflows/ci.yml` (fmt/clippy/test/build jobs, `APT_BUILD_DEPS` with
 libwayland-dev/libxkbcommon-dev/libpipewire-0.3-dev/clang), `.github/workflows/release-plz.yml`
 (release-pr and release jobs), `.github/workflows/pkgbuild-release.yml` (PKGBUILD
-version/checksum fill on release), `release-plz.toml` (per-crate tags
-`saola-capture-v{version}`, Keep a Changelog header/format), and
+version/checksum fill on release), `release-plz.toml` (plain
+`v{version}` tags — up to 0.1.0-dev.1: `saola-capture-v{version}` — and a Keep
+a Changelog header/format whose body also prints `BREAKING CHANGE:` text), and
 `contrib/aur/PKGBUILD` (template with ffmpeg/pipewire/clang in `depends`/
-`makedepends`). The prerelease gate is `0.1.0-dev` until a real release bumps
+`makedepends`; its `pkgver` is the version without the hyphen, `0.1.0dev.2`
+for `0.1.0-dev.2`, because makepkg refuses a hyphen). The prerelease gate is `0.1.0-dev` until a real release bumps
 to `0.1.0`.
 
 ## Boundaries (binding)

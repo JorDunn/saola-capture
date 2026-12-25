@@ -1,5 +1,5 @@
 [package]
-name = "saola-capture"
+name = "skuggsja"
 version = "0.1.0-dev.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
@@ -50,7 +50,7 @@ zbus = { version = "5", default-features = false, features = ["tokio"] }
 # Surprise worth flagging (not a Stage 1 blocker — the panel already accepts this same
 # posture): niri-ipc is licensed `GPL-3.0-or-later` (verified from the crate's own
 # `Cargo.toml`, not just crates.io metadata), unlike every other dependency here. Rust
-# static-links by default, so a distributed saola-capture binary is a combined work
+# static-links by default, so a distributed skuggsja binary is a combined work
 # under GPL-3.0-or-later's terms for that binary even though this repo's own source
 # stays `MIT OR Apache-2.0`. This is an established sibling-project posture, not a new
 # decision made here — flagged for Jordan's awareness, not re-litigated.
@@ -418,7 +418,7 @@ cosmic-text = "0.15"
 #
 # The override below applies opt-level 3 to **dependencies only** — cargo's
 # `package."*"` selector deliberately excludes workspace members, so
-# saola-capture's own code stays at opt-level 0 with full debuginfo and
+# skuggsja's own code stays at opt-level 0 with full debuginfo and
 # fast incremental rebuilds. Dependencies rarely change, so their optimized
 # build is paid once per `cargo update`/toolchain bump, not per edit. (For
 # `libwebp-sys` this also fixes the C half: cargo hands the build script

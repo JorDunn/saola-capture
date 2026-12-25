@@ -678,7 +678,7 @@ pub fn mix_arguments(audio: &AudioSpec) -> Option<Vec<String>> {
 /// then the output*.
 ///
 /// `loglevel` is `-loglevel`'s value. `ffmpeg_cli` defaults it to `warning`
-/// and lets `$SAOLA_CAPTURE_FFMPEG_LOGLEVEL` override it, because "is this
+/// and lets `$MIDGARD_CAPTURE_FFMPEG_LOGLEVEL` override it, because "is this
 /// really hardware?" is answered by lines ffmpeg only prints at `verbose`
 /// (§3.1's `VAEntrypointEncSlice`).
 pub fn ffmpeg_args(spec: &RecordSpec, choice: &EncoderChoice, loglevel: &str) -> Vec<String> {

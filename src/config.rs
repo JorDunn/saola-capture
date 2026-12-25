@@ -388,7 +388,7 @@ impl CaptureConfig {
             Ok(config) => config,
             Err(err) => {
                 eprintln!(
-                    "saola-capture: {} is not valid TOML ({err}) — using defaults",
+                    "skuggsja: {} is not valid TOML ({err}) — using defaults",
                     path.display()
                 );
                 Self::default()
@@ -482,7 +482,7 @@ fn warn_if_stale_kdl_sibling(toml_path: &Path) {
     let kdl_path = toml_path.with_file_name("capture.kdl");
     if kdl_path.is_file() {
         eprintln!(
-            "saola-capture: found {} but no {} — capture.kdl is no longer read (Stage 4 \
+            "skuggsja: found {} but no {} — capture.kdl is no longer read (Stage 4 \
              migrated config to TOML); copy its knobs into {} using the same names, or \
              delete it to stop seeing this hint — using defaults for now",
             kdl_path.display(),
@@ -552,7 +552,7 @@ fn expand_tilde_with_home(path: &str, home: Option<std::ffi::OsString>) -> PathB
 fn match_or_warn<T>(value: &str, knob: &str, parser: fn(&str) -> Option<T>) -> Option<T> {
     let parsed = parser(value);
     if parsed.is_none() {
-        eprintln!("saola-capture: capture.toml: unrecognized {knob} \"{value}\" — using default");
+        eprintln!("skuggsja: capture.toml: unrecognized {knob} \"{value}\" — using default");
     }
     parsed
 }
@@ -572,9 +572,7 @@ fn read_bool(table: &Table, name: &str) -> Option<bool> {
     match value.as_bool() {
         Some(b) => Some(b),
         None => {
-            eprintln!(
-                "saola-capture: capture.toml: {name} {value} is not a boolean — using default"
-            );
+            eprintln!("skuggsja: capture.toml: {name} {value} is not a boolean — using default");
             None
         }
     }
@@ -591,7 +589,7 @@ fn read_delay(table: &Table) -> Option<u32> {
         Some(secs) if secs >= 0 => Some(secs.min(u32::MAX as i64) as u32),
         _ => {
             eprintln!(
-                "saola-capture: capture.toml: delay {value} is not a non-negative integer — using default"
+                "skuggsja: capture.toml: delay {value} is not a non-negative integer — using default"
             );
             None
         }
@@ -609,7 +607,7 @@ fn read_webp_quality(table: &Table) -> Option<u8> {
         Some(quality) if (1..=100).contains(&quality) => Some(quality as u8),
         _ => {
             eprintln!(
-                "saola-capture: capture.toml: webp-quality {value} is not an integer in 1..=100 \
+                "skuggsja: capture.toml: webp-quality {value} is not an integer in 1..=100 \
                  — using default ({DEFAULT_WEBP_QUALITY})"
             );
             None
@@ -635,7 +633,7 @@ fn read_audio_offset(table: &Table) -> Option<f64> {
         Some(seconds) if seconds.is_finite() && seconds.abs() <= MAX_AUDIO_OFFSET => Some(seconds),
         _ => {
             eprintln!(
-                "saola-capture: capture.toml: audio-offset {value} is not a number of seconds \
+                "skuggsja: capture.toml: audio-offset {value} is not a number of seconds \
                  within ±{MAX_AUDIO_OFFSET} — using default"
             );
             None
@@ -858,10 +856,7 @@ mod tests {
     #[test]
     fn garbage_file_falls_back_to_defaults() {
         let dir = std::env::temp_dir();
-        let path = dir.join(format!(
-            "saola-capture-test-garbage-{}.toml",
-            std::process::id()
-        ));
+        let path = dir.join(format!("skuggsja-test-garbage-{}.toml", std::process::id()));
         std::fs::write(&path, "this is not = valid [[[ toml").unwrap();
 
         let config = CaptureConfig::load_from(&path);
@@ -873,7 +868,7 @@ mod tests {
     /// A missing file is not an error at all — same defaults, no crash.
     #[test]
     fn missing_file_falls_back_to_defaults() {
-        let path = std::env::temp_dir().join("saola-capture-test-definitely-missing.toml");
+        let path = std::env::temp_dir().join("skuggsja-test-definitely-missing.toml");
         std::fs::remove_file(&path).ok();
 
         let config = CaptureConfig::load_from(&path);
@@ -890,11 +885,11 @@ mod tests {
     fn missing_toml_with_stale_kdl_sibling_still_falls_back_to_defaults() {
         let dir = std::env::temp_dir();
         let toml_path = dir.join(format!(
-            "saola-capture-test-migration-{}.toml",
+            "skuggsja-test-migration-{}.toml",
             std::process::id()
         ));
         let kdl_path = toml_path.with_file_name(format!(
-            "saola-capture-test-migration-{}.kdl",
+            "skuggsja-test-migration-{}.kdl",
             std::process::id()
         ));
         // Not a real sibling name collision (the two share the process-id

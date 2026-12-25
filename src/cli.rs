@@ -41,17 +41,17 @@ pub use crate::config::AudioSource;
 /// path, so CLAUDE.md's no-panic rule is untouched by it).
 #[derive(Parser, Debug)]
 #[command(
-    name = "saola-capture",
+    name = "skuggsja",
     version,
-    about = "Screenshots and screen recording for the Saola desktop environment."
+    about = "Screenshots and screen recording for the Midgard desktop environment."
 )]
 pub struct Cli {
     /// Read `capture.toml` from this directory instead of the
     /// `$SAOLA_CONFIG_DIR`/XDG search path — heads
     /// `config::CaptureConfig::resolve_path`'s precedence chain. `global =
     /// true` so it can appear either before or after the subcommand
-    /// (`saola-capture --config-dir ~/scratch shot --fullscreen` and
-    /// `saola-capture shot --config-dir ~/scratch --fullscreen` both work),
+    /// (`skuggsja --config-dir ~/scratch shot --fullscreen` and
+    /// `skuggsja shot --config-dir ~/scratch --fullscreen` both work),
     /// matching how `saola-panel` exposes the same knob.
     #[arg(long, global = true, value_name = "dir")]
     pub config_dir: Option<PathBuf>,
@@ -116,9 +116,9 @@ pub struct ClipboardServeArgs {
     pub mime: String,
 }
 
-/// `saola-capture window edit <path>` — jump straight into the annotation
+/// `skuggsja window edit <path>` — jump straight into the annotation
 /// editor with a saved capture loaded, the toast-click flow's target
-/// (Architecture: "Toast click: spawn detached `saola-capture window edit
+/// (Architecture: "Toast click: spawn detached `skuggsja window edit
 /// <path>`"). No subcommand at all opens the plain main window.
 #[derive(Subcommand, Debug, Clone, PartialEq, Eq)]
 pub enum WindowAction {
@@ -1769,7 +1769,7 @@ mod tests {
     #[test]
     fn parses_a_representative_invocation() {
         let cli = Cli::parse_from([
-            "saola-capture",
+            "skuggsja",
             "shot",
             "--region",
             "--geometry",
