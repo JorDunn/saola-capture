@@ -3812,7 +3812,7 @@ dependencies = [
 
 [[package]]
 name = "saola-capture"
-version = "0.1.0-dev"
+version = "0.1.0-dev.1"
 dependencies = [
  "clap",
  "cosmic-text",
