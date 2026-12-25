@@ -25,7 +25,7 @@ makepkg -si
 
 ### Build from source code
 
-These tools are needed: Rust 1.70 or later, ffmpeg, libwayland-dev, libpipewire-0.3-dev, and clang.
+These tools are needed: Rust 1.70 or later, ffmpeg, libwayland-dev, libxkbcommon-dev, libpipewire-0.3-dev, and clang.
 
 ```sh
 cargo build --release

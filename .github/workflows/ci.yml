@@ -9,10 +9,12 @@ env:
   CARGO_TERM_COLOR: always
   # System libraries the build links against:
   # libwayland (screencopy v1 + layer-shell via wayland-client/smithay-client-toolkit),
+  # libxkbcommon (keyboard handling in smithay-client-toolkit, whose build script
+  # looks it up with pkg-config),
   # libpipewire (video capture via pipewire-rs binding), clang (build-time only, for
   # bindgen when compiling libpipewire-sys). Every job that compiles the crate needs
-  # libwayland and libpipewire; only fmt gets away without them.
-  APT_BUILD_DEPS: libwayland-dev libpipewire-0.3-dev clang
+  # all of them; only fmt gets away without them.
+  APT_BUILD_DEPS: libwayland-dev libxkbcommon-dev libpipewire-0.3-dev clang
 
 jobs:
   fmt:

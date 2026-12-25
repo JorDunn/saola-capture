@@ -501,7 +501,7 @@ stage and says so in its handoff. A stale AGENTS.md is a bug.
 > human-check list.
 > **Stage 17 lands CI, packaging, autostart, README.** `.github/workflows/ci.yml`
 > (fmt/clippy/test/build on push/PR, `APT_BUILD_DEPS` with libwayland-dev/
-> libpipewire-0.3-dev/clang), `.github/workflows/release-plz.yml` (release-pr
+> libxkbcommon-dev/libpipewire-0.3-dev/clang), `.github/workflows/release-plz.yml` (release-pr
 > and release jobs), `.github/workflows/pkgbuild-release.yml` (PKGBUILD
 > version/checksum generation on release), `release-plz.toml` (git-only mode,
 > Keep a Changelog format, per-crate tags `saola-capture-v*`), `contrib/aur/
@@ -1730,7 +1730,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
 
 **Stage 17 set up release-plz in git-only mode, mirrored from saola-panel.**
 `.github/workflows/ci.yml` (fmt/clippy/test/build jobs, `APT_BUILD_DEPS` with
-libwayland-dev/libpipewire-0.3-dev/clang), `.github/workflows/release-plz.yml`
+libwayland-dev/libxkbcommon-dev/libpipewire-0.3-dev/clang), `.github/workflows/release-plz.yml`
 (release-pr and release jobs), `.github/workflows/pkgbuild-release.yml` (PKGBUILD
 version/checksum fill on release), `release-plz.toml` (per-crate tags
 `saola-capture-v{version}`, Keep a Changelog header/format), and
