@@ -65,7 +65,7 @@ pub struct Cli {
 pub enum Command {
     /// Run the long-lived layer-shell daemon: selection overlay, camera
     /// flash, toast stack, tray item, capture engine, recording pipeline,
-    /// and the `io.saola.Capture1` bus name.
+    /// and the `io.nodetwo.Midgard.Capture1` bus name.
     Daemon,
     /// Open the separate-process app window: main window, history library,
     /// annotation editor.
@@ -754,7 +754,7 @@ pub struct RecordOptions {
     /// `--dry-run` (Stage 10). **Deliberately absent from
     /// [`Self::to_dbus_options`]**: a dry run never reaches the daemon, so
     /// putting it on the wire would add a key to the frozen
-    /// `io.saola.Capture1` contract that nothing would ever read. Only
+    /// `io.nodetwo.Midgard.Capture1` contract that nothing would ever read. Only
     /// meaningful with `start`/`toggle`; `record stop` has no args at all,
     /// so clap rejects `--dry-run` there before this type sees it.
     pub dry_run: bool,
@@ -1571,7 +1571,7 @@ mod tests {
     #[test]
     fn neither_dry_run_nor_window_id_travels_over_dbus() {
         // Both are CLI-process-only (Stage 10); adding either to the `a{sv}`
-        // map would grow the frozen `io.saola.Capture1` contract with a key
+        // map would grow the frozen `io.nodetwo.Midgard.Capture1` contract with a key
         // nothing reads.
         let config = CaptureConfig::default();
         let args = RecordArgs {

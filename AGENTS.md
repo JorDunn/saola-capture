@@ -4,7 +4,7 @@ Screenshot and screen-recording app for the Saola desktop environment,
 targeting the **niri** compositor. One binary, three run modes: **daemon**
 (iced_layershell multi-surface daemon owning the selection overlay, camera
 flash, toast stack, tray item, capture engine, recording pipeline, and the
-`io.saola.Capture1` bus name), **window** (a separate-process iced app: main
+`io.nodetwo.Midgard.Capture1` bus name), **window** (a separate-process iced app: main
 window, history library, annotation editor), and **CLI verbs** (`shot`,
 `record`, `pick-color`, `open` — thin D-Bus clients; what keybinds call;
 `--no-daemon` captures in-process and headless for scripts).
@@ -13,9 +13,17 @@ window, history library, annotation editor), and **CLI verbs** (`shot`,
 architecture, dependencies, or conventions updates this file in the same
 stage and says so in its handoff. A stale AGENTS.md is a bug.
 
+> **2026-12-25, issue #2**: the D-Bus prefix changed from `io.saola` to
+> `io.nodetwo.Midgard` (bus name, interface and object path). Methods, signals,
+> properties and their signatures are unchanged, and the old names are neither
+> served nor called. The maintainer approved this change to the otherwise
+> frozen contract. Release and install this together with
+> saola-notifications#4 and saola-panel#27. Records of past runs below keep the
+> old name.
+
 > Status: Stages 1–17 landed (repo skeleton, dependency survey; every capture
 > path proven with live evidence in `docs/CAPTURE-RESEARCH.md`; full CLI
-> parsing, `capture.toml` config, the `io.saola.Capture1` bus, a surfaceless
+> parsing, `capture.toml` config, the `io.nodetwo.Midgard.Capture1` bus, a surfaceless
 > daemon boot; Stage 5's **real screenshot pipeline**; Stage 6's **PrintScr
 > MVP**; Stage 7's **region selection overlay**; Stage 8's **window capture
 > and a visible delayed-capture countdown**; Stage 9's **main app window
@@ -137,7 +145,7 @@ stage and says so in its handoff. A stale AGENTS.md is a bug.
 > **Stage 12 adds the tray item and real region/window recording.**
 > `src/modules/tray.rs` is a served `org.kde.StatusNotifierItem` plus a small
 > `com.canonical.dbusmenu` (Stop recording / Open Saola Capture / Quit
-> daemon), exported on the *same* `io.saola.Capture1` connection the instant
+> daemon), exported on the *same* `io.nodetwo.Midgard.Capture1` connection the instant
 > the bus name is claimed (`dbus::serve` spawns `tray::install` detached) and
 > sharing the daemon's one `RecorderState` (`dbus::SharedRecorder`, now
 > `pub(crate)`) as its single source of truth — no second copy of "is a
@@ -414,7 +422,7 @@ stage and says so in its handoff. A stale AGENTS.md is a bug.
 > same category `StrokeWidth::pixels` and `HANDLE_RADIUS` already
 > established as "not a design system's concern."
 > **Stage 16 lands the history library, real `PickColor`, and GIF/animated-
-> WebP export — no stub methods remain anywhere in `io.saola.Capture1`.**
+> WebP export — no stub methods remain anywhere in `io.nodetwo.Midgard.Capture1`.**
 > **`PickColor` is real**: `dbus.rs::CaptureService::pick_color` now calls
 > `src/modules/picker.rs`, which proxies niri's own
 > `org.gnome.Shell.Screenshot.PickColor`, copies the resulting hex to the
@@ -600,11 +608,11 @@ real recording, once Stage 11 lands) is up.
 
 Every CLI verb above except `--no-daemon` shots and `record --dry-run` is a
 real D-Bus client of the daemon as of Stage 3 (auto-spawning it detached, retrying once, if the bus
-name is unowned) — `busctl --user introspect io.saola.Capture1
-/io/saola/Capture1` shows the live interface once a daemon is running. As of
+name is unowned) — `busctl --user introspect io.nodetwo.Midgard.Capture1
+/io/nodetwo/Midgard/Capture1` shows the live interface once a daemon is running. As of
 Stage 5 `Screenshot` is real, as of Stage 9 `OpenWindow`, as of Stage 11
 `StartRecording`/`StopRecording`, and **as of Stage 16 `PickColor`** — no
-stub methods remain on `io.saola.Capture1`. Stage 11 also added the interface's
+stub methods remain on `io.nodetwo.Midgard.Capture1`. Stage 11 also added the interface's
 one **property**, `Recording b` (read-only, true while anything is starting,
 recording *or* stopping) — an additive extension, not a change to the frozen
 signal contract, and the only way `record toggle` can choose a branch without
@@ -618,7 +626,7 @@ monitor`) is still the reason it would want `PropertiesChanged`, and that
 remains unbuilt.
 
 **The tray item is a served object on the same connection**, not a fourth
-run mode (Stage 12): `busctl --user introspect io.saola.Capture1
+run mode (Stage 12): `busctl --user introspect io.nodetwo.Midgard.Capture1
 /StatusNotifierItem` and `.../StatusNotifierMenu` show it once a daemon is
 running, whether or not any host (`saola-panel`) is watching —
 `org.kde.StatusNotifierWatcher`'s own `RegisterStatusNotifierItem` is
@@ -680,7 +688,7 @@ surface, grabs no keyboard and injects no input, so nested niri is still both
 impossible (no ScreenCast there) and unnecessary — but the isolation that
 matters shifts from "don't touch the display" to "don't touch Jordan's data".
 The recipe Stage 11 used, and the one to copy: check `busctl --user list |
-grep io.saola.Capture1` **first** — if a real daemon owns the name, do not
+grep io.nodetwo.Midgard.Capture1` **first** — if a real daemon owns the name, do not
 kill it, and note that a private `dbus-daemon` bus is *not* an escape hatch
 here, because niri serves `org.gnome.Mutter.ScreenCast` on the session bus
 and the daemon reaches it over that same `Connection`, so isolating the bus
@@ -699,7 +707,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
 
 - **Process split is forced by the toolkit**: iced_layershell's daemon hosts
   layer-shell surfaces only, so the app window/editor is a separate plain
-  iced process. D-Bus (`io.saola.Capture1`) is the seam between CLI, window
+  iced process. D-Bus (`io.nodetwo.Midgard.Capture1`) is the seam between CLI, window
   process, keybinds, panel tray, and daemon.
 - **Two trait boundaries — new paths go behind them, never around them**:
   - `CaptureBackend` (`src/capture/mod.rs`): screenshots via
@@ -1572,7 +1580,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
   - **Give the nested session its own D-Bus bus.** `dbus-daemon --session
     --print-address --fork`, then export `DBUS_SESSION_BUS_ADDRESS` for the
     nested daemon *and* every CLI verb aimed at it. Without this the test
-    daemon fights Jordan's real one for `io.saola.Capture1`, and a real
+    daemon fights Jordan's real one for `io.nodetwo.Midgard.Capture1`, and a real
     `Print` press in his session gets answered by a daemon rendering onto a
     nested display.
   - **The daemon's environment decides where captures land, not the CLI's.**
@@ -1642,7 +1650,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
   nested-niri rule nor Jordan's live session**: `org.kde.StatusNotifierItem`/
   `com.canonical.dbusmenu` are pure D-Bus, no Wayland surface, no keyboard,
   no synthetic input — a menu click is a plain method call
-  (`busctl --user call io.saola.Capture1 /StatusNotifierMenu
+  (`busctl --user call io.nodetwo.Midgard.Capture1 /StatusNotifierMenu
   com.canonical.dbusmenu Event isvu -- <id> clicked s "" 0`), not a pointer
   event, so exercising "Stop recording"/"Quit daemon" live needs nothing
   more than the daemon and (to prove real host integration, not just that
@@ -1707,7 +1715,7 @@ PLAN.md's Architecture section is binding; read it first. Summary:
   --user introspect org.gnome.Shell.Screenshot /org/gnome/Shell/Screenshot`
   (confirms the interface is served and its exact signature — this is how
   Stage 16 caught the `a{sv}`-not-`(ddd)` quirk, entirely read-only) and
-  `busctl --user introspect io.saola.Capture1 /io/saola/Capture1` against an
+  `busctl --user introspect io.nodetwo.Midgard.Capture1 /io/nodetwo/Midgard/Capture1` against an
   isolated test daemon (confirms this crate's *own* `PickColor() -> (ddd)`
   is unaffected). Whoever next needs to verify the interactive half end to
   end should run `saola-capture pick-color` themselves, present, ready to
@@ -1755,7 +1763,7 @@ to `0.1.0`.
 - **Toasts are interim.** A future **saola-notifications** component owns
   notifications; this app's toasts follow the style-guide card spec
   exactly, honor the `toasts false` config kill-switch, and the
-  `io.saola.Capture1` signals (`CaptureTaken`, `RecordingStarted`,
+  `io.nodetwo.Midgard.Capture1` signals (`CaptureTaken`, `RecordingStarted`,
   `RecordingFinished`, `Error`) are the stable contract that component will
   consume. Don't build a notification daemon here.
 - **Redaction is a promise**: blur/pixelate must be irreversible in

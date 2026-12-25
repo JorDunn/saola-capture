@@ -1,4 +1,4 @@
-//! `io.saola.Capture1` — the D-Bus seam between the CLI, the window
+//! `io.nodetwo.Midgard.Capture1` — the D-Bus seam between the CLI, the window
 //! process, keybinds, the panel tray, and the daemon (PLAN.md Architecture:
 //! "D-Bus is the seam between CLI, window process, keybinds, panel tray,
 //! and daemon").
@@ -7,7 +7,7 @@
 //!
 //! The interface shape — every method and signal name and signature — is
 //! final; it is the contract a future **saola-notifications** consumes
-//! (CLAUDE.md Boundaries: "the `io.saola.Capture1` signals ... are the
+//! (CLAUDE.md Boundaries: "the `io.nodetwo.Midgard.Capture1` signals ... are the
 //! stable contract that component will consume"). What is *not* final yet
 //! is the behavior behind each method: `capture/screencopy.rs` (Stage 5),
 //! `capture/screencast.rs` (Stage 10) and `modules/picker.rs` (Stage 16)
@@ -43,7 +43,7 @@
 //! to agree).
 //!
 //! Unlike the tray watcher, this service never has to *consume* somebody
-//! else's implementation of the same interface — `io.saola.Capture1` has
+//! else's implementation of the same interface — `io.nodetwo.Midgard.Capture1` has
 //! exactly one legitimate owner, this daemon, so [`serve`]'s only two
 //! outcomes are "we're it" and "somebody already is" (see [`ServeOutcome`]
 //! and CLAUDE.md's single-instance rule), never a fallback to consuming a
@@ -54,7 +54,7 @@
 //! PLAN.md Stage 3: "The CLI auto-spawns the daemon detached and retries
 //! once when the name is unowned." [`ensure_daemon_running`] is that logic:
 //! ask the bus daemon itself (`org.freedesktop.DBus`'s `NameHasOwner`)
-//! whether `io.saola.Capture1` is owned; if not, spawn `saola-capture
+//! whether `io.nodetwo.Midgard.Capture1` is owned; if not, spawn `saola-capture
 //! daemon` detached ([`spawn_daemon_detached`]) and poll briefly for
 //! ownership before giving up. This runs once, up front, in every CLI verb
 //! that needs the daemon (`shot` without `--no-daemon`, `record`,
@@ -85,8 +85,8 @@ use crate::capture::CaptureBackend;
 /// attributes below, which need a string literal rather than a `const`) is
 /// the same string again — the reverse-DNS-plus-version convention
 /// PLAN.md's Architecture section already spells the interface with.
-pub const SERVICE_NAME: &str = "io.saola.Capture1";
-pub const OBJECT_PATH: &str = "/io/saola/Capture1";
+pub const SERVICE_NAME: &str = "io.nodetwo.Midgard.Capture1";
+pub const OBJECT_PATH: &str = "/io/nodetwo/Midgard/Capture1";
 
 /// How long [`ensure_daemon_running`] waits, in total, for a freshly
 /// spawned daemon to claim the bus name before giving up. Polled in
@@ -216,7 +216,7 @@ struct StartedRecording {
 /// flashes, toasts, ...").
 ///
 /// **This is a purely in-process bridge type, not part of the
-/// `io.saola.Capture1` wire contract.** The actual D-Bus signal
+/// `io.nodetwo.Midgard.Capture1` wire contract.** The actual D-Bus signal
 /// (`capture_taken`, below) is unchanged from Stage 5 and is what an
 /// external client (a future saola-notifications, `busctl --user monitor`)
 /// still sees. `DaemonEvent` exists because the flash/toast surfaces live
@@ -305,7 +305,7 @@ pub enum DaemonEvent {
     /// toast").
     ///
     /// Deliberately **not** an `Error` signal on the bus: the
-    /// `io.saola.Capture1` signals are the frozen saola-notifications
+    /// `io.nodetwo.Midgard.Capture1` signals are the frozen saola-notifications
     /// contract (CLAUDE.md Boundaries) and `Error` means the recording
     /// failed. This one did not — it is recording right now, just quieter
     /// than asked. So this is the on-screen half with no bus half, which is
@@ -875,7 +875,7 @@ impl CaptureService {
     ///   itself degraded rather than propagated — an audio device list is not
     ///   worth failing a recording over.
     /// - **The warning is a toast, not an `Error` signal.** The
-    ///   `io.saola.Capture1` signal set is the frozen saola-notifications
+    ///   `io.nodetwo.Midgard.Capture1` signal set is the frozen saola-notifications
     ///   contract (CLAUDE.md Boundaries) and `Error` means "the recording
     ///   failed"; this recording did not. The consequence, recorded honestly:
     ///   a `record start --audio mic` typed in a terminal prints nothing
@@ -1264,7 +1264,7 @@ impl CaptureService {
     }
 }
 
-#[zbus::interface(name = "io.saola.Capture1")]
+#[zbus::interface(name = "io.nodetwo.Midgard.Capture1")]
 impl CaptureService {
     /// `Screenshot(kind s, options a{sv}) -> s`. `kind` is one of
     /// `"fullscreen"`/`"region"`/`"window"` (see `cli::ShotKind::as_str`);
@@ -1539,7 +1539,7 @@ impl CaptureService {
     /// or stopping.
     ///
     /// **An additive extension to the Stage 3 interface, and the one this
-    /// stage needed.** The frozen part of `io.saola.Capture1` is its signals
+    /// stage needed.** The frozen part of `io.nodetwo.Midgard.Capture1` is its signals
     /// (CLAUDE.md Boundaries: the future saola-notifications contract) and the
     /// five methods Architecture lists; a read-only property adds to that
     /// without changing any of it. It exists because `record toggle` cannot be
@@ -1758,7 +1758,7 @@ pub(crate) async fn stop_recording_now(recorder: &SharedRecorder) -> Result<Stri
 /// What [`serve`] settled into.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ServeOutcome {
-    /// We own `io.saola.Capture1` and are now the daemon.
+    /// We own `io.nodetwo.Midgard.Capture1` and are now the daemon.
     Serving,
     /// Another process already owns the name — CLAUDE.md's single-instance
     /// rule: "a second `daemon` invocation exits cleanly when the name is
@@ -1766,7 +1766,7 @@ pub enum ServeOutcome {
     AlreadyRunning,
 }
 
-/// Claim `io.saola.Capture1` on `connection`, or discover somebody already
+/// Claim `io.nodetwo.Midgard.Capture1` on `connection`, or discover somebody already
 /// has it.
 ///
 /// Teaching note (**object first, name second**, same rule
@@ -1847,9 +1847,9 @@ pub async fn serve(
 /// arguments at any call site (`main.rs`'s CLI dispatch, and eventually the
 /// window process).
 #[zbus::proxy(
-    interface = "io.saola.Capture1",
-    default_service = "io.saola.Capture1",
-    default_path = "/io/saola/Capture1"
+    interface = "io.nodetwo.Midgard.Capture1",
+    default_service = "io.nodetwo.Midgard.Capture1",
+    default_path = "/io/nodetwo/Midgard/Capture1"
 )]
 pub trait Capture1 {
     fn screenshot(&self, kind: &str, options: HashMap<String, OwnedValue>) -> zbus::Result<String>;
@@ -1919,7 +1919,7 @@ impl std::fmt::Display for ClientError {
 impl std::error::Error for ClientError {}
 
 /// Ensure a daemon is reachable on `connection`, spawning one detached and
-/// waiting for it if `io.saola.Capture1` is currently unowned.
+/// waiting for it if `io.nodetwo.Midgard.Capture1` is currently unowned.
 ///
 /// This is the one auto-spawn attempt PLAN.md Stage 3 asks for ("retries
 /// once when the name is unowned") — a single spawn, then a bounded poll,
@@ -2016,6 +2016,31 @@ pub(crate) fn spawn_window_process(mode: &str) -> Result<(), std::io::Error> {
 mod tests {
     use super::*;
     use crate::modules::recorder::PumpOutcome;
+
+    /// The names other programs match on, from libmidgard's
+    /// `docs/NAMING.md`. The attribute macros need string literals, so the
+    /// served interface and the client proxy can drift from the constants.
+    #[test]
+    fn bus_names_agree_with_the_naming_contract() {
+        use zbus::object_server::Interface;
+        use zbus::proxy::Defaults;
+
+        let name = "io.nodetwo.Midgard.Capture1";
+        let path = "/io/nodetwo/Midgard/Capture1";
+
+        assert_eq!(SERVICE_NAME, name);
+        assert_eq!(OBJECT_PATH, path);
+        assert_eq!(CaptureService::name().as_str(), name);
+        assert_eq!(
+            Capture1Proxy::INTERFACE.as_ref().map(|i| i.as_str()),
+            Some(name)
+        );
+        assert_eq!(
+            Capture1Proxy::DESTINATION.as_ref().map(|d| d.as_str()),
+            Some(name)
+        );
+        assert_eq!(Capture1Proxy::PATH.as_ref().map(|p| p.as_str()), Some(path));
+    }
 
     /// The first live encoder-death run (Stage 11) produced this exact
     /// doubled sentence in both the toast and the `Error` signal: the pump

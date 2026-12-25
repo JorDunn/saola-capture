@@ -783,7 +783,7 @@ pub fn ffmpeg_args(spec: &RecordSpec, choice: &EncoderChoice, loglevel: &str) ->
 /// file". Every variant's `Display` names something the human can *do* —
 /// CLAUDE.md's "absent services … produce actionable errors" rule, which for
 /// this module is load-bearing: these strings end up in a toast and in the
-/// `io.saola.Capture1` `Error` signal, where nobody is watching a terminal.
+/// `io.nodetwo.Midgard.Capture1` `Error` signal, where nobody is watching a terminal.
 #[derive(Debug)]
 pub enum EncodeError {
     /// No `ffmpeg` on `$PATH`. The one error this crate is contractually

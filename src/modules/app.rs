@@ -15,7 +15,7 @@
 //! chrome, §7), opened with plain `iced::application`, running in its own
 //! process (`main.rs::run_window` spawns it, or execs it directly for
 //! `saola-capture window`). It shares nothing with the daemon's event loop
-//! or state — every capture request crosses the same `io.saola.Capture1`
+//! or state — every capture request crosses the same `io.nodetwo.Midgard.Capture1`
 //! bus every CLI verb already uses.
 //!
 //! # The hide/reopen model, as built (PLAN.md Stage 9, task 2)
@@ -1046,7 +1046,7 @@ where
 
 /// **Stage 12.** A standing listener for the two signals that mark a
 /// recording's real end — `RecordingFinished(path)` and `Error(message)` —
-/// on the *daemon's* `io.saola.Capture1` object, over this window's own
+/// on the *daemon's* `io.nodetwo.Midgard.Capture1` object, over this window's own
 /// independent connection (never the one [`connect`] built: a subscription's
 /// stream is `'static` and outlives any particular `Task::perform`, so it
 /// has to own its own connection start to finish, the same reason

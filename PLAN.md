@@ -73,7 +73,7 @@ HEVC-in-MKV and AV1 for video; popular formats as the app matures.
 
 - **Notifications**: saola-capture renders its own layer-shell toast per the
   style guide's notification card (§6) and timing (§5). Clicking it opens the
-  editor. Every capture also broadcasts `io.saola.Capture1` signals so a
+  editor. Every capture also broadcasts `io.nodetwo.Midgard.Capture1` signals so a
   future saola-notifications can take over rendering; a config kill-switch
   (`toasts false`) exists from day one so the handoff needs no code change.
 - **Encoding**: **ffmpeg as an external CLI up front** (raw frames piped to
@@ -149,7 +149,7 @@ rules, and Boundaries). Stages that touch UI must also read
    from `~/Developer/saola-panel/src/main.rs`) owning every layer-shell
    surface (selection overlay, flash, toast stack, optional recording chip),
    the capture engine, the recording pipeline, the SNI tray item, and the
-   `io.saola.Capture1` bus name. Recording state lives here and survives
+   `io.nodetwo.Midgard.Capture1` bus name. Recording state lives here and survives
    everything else. Autostarted via niri `spawn-at-startup` (printed for
    Jordan in Stage 17).
 2. **`saola-capture window [edit <path>]`** — a separate process: a plain
@@ -176,7 +176,7 @@ saola-capture/
 │   ├── main.rs                 # mode dispatch: daemon / window / CLI verbs
 │   ├── config.rs               # ~/.config/saola/capture.toml (hand-walked TOML)
 │   ├── icons.rs                # panel's include_bytes+tint pattern, local copy
-│   ├── dbus.rs                 # io.saola.Capture1 service + client proxy
+│   ├── dbus.rs                 # io.nodetwo.Midgard.Capture1 service + client proxy
 │   ├── capture/
 │   │   ├── mod.rs              # CaptureBackend trait + Frame (RGBA8 + size + scale)
 │   │   ├── screencopy.rs       # zwlr_screencopy_v1 — screenshots
@@ -234,9 +234,9 @@ New capture or encode paths go **behind these traits, never around them**:
   (screenshots) or open the containing directory (videos, until the editor
   learns video) → toast dismissed.
 
-### D-Bus interface `io.saola.Capture1` (firmed up in Stage 3)
+### D-Bus interface `io.nodetwo.Midgard.Capture1` (firmed up in Stage 3)
 
-Path `/io/saola/Capture1`. Methods: `Screenshot(kind s, options a{sv}) → s`,
+Path `/io/nodetwo/Midgard/Capture1`. Methods: `Screenshot(kind s, options a{sv}) → s`,
 `StartRecording(kind s, options a{sv})`, `StopRecording() → s`,
 `PickColor() → (ddd)`, `OpenWindow(mode s)`. Signals: `CaptureTaken(path s,
 kind s)`, `RecordingStarted(kind s)`, `RecordingFinished(path s)`,
