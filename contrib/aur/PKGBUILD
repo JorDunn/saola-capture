@@ -1,31 +1,44 @@
 # Maintainer: Jordan Dunn <jordan.dunn@nodetwo.io>
 #
-# Template — the @PKGVER@ placeholder and the SKIP checksum are filled in by
+# Template — the @VERSION@ placeholder and the SKIP checksum are filled in by
 # CI. On each GitHub release, .github/workflows/pkgbuild-release.yml
 # substitutes the version from the release tag, computes the tarball's real
 # sha256, and attaches the finished PKGBUILD to the release as an asset.
 # (Not pushed to the AUR — deliberately, for now.)
 
-pkgname=saola-capture
-pkgver=@PKGVER@
+pkgname=skuggsja
+# The version as the release tag has it, such as 0.1.0-dev.2. A pkgver may not
+# contain a hyphen, so pkgver is the same without it: 0.1.0dev.2, which pacman
+# sorts before 0.1.0. An underscore would sort after 0.1.0, and a machine with
+# a prerelease would then never be offered the final release.
+_version=@VERSION@
+pkgver=${_version//-/}
 pkgrel=1
-pkgdesc='Screenshot and screen-recording app for the Saola desktop environment (niri)'
+pkgdesc='Skuggsja, the screenshot and screen-recording app for the Midgard desktop environment (niri)'
 arch=('x86_64' 'aarch64')
-url='https://github.com/JorDunn/saola-capture'
+url='https://github.com/JorDunn/skuggsja'
 license=('MIT OR Apache-2.0')
+# The package was called saola-capture, up to 0.1.0-dev.1. For a package you
+# build and install yourself it is `conflicts` that does the work: pacman asks
+# whether to remove the old package, and stops if the answer is no. `replaces`
+# only acts when the package comes from a repository, during `pacman -Syu`; it
+# is here for the day there is one. `provides` keeps a package that depends on
+# the old name installable.
+replaces=('saola-capture')
+conflicts=('saola-capture')
+provides=("saola-capture=$pkgver")
 # niri-ipc is GPL-3.0-or-later; the binary is a combined work.
 depends=('ffmpeg' 'gcc-libs' 'glibc' 'libxkbcommon' 'libpipewire' 'systemd-libs' 'wayland' 'vulkan-icd-loader')
 # git: the saola-theme dependency is a git dependency (pinned to a release
 # tag in Cargo.toml), so `cargo fetch` needs git available.
 # clang: libpipewire-sys uses bindgen at build time.
 makedepends=('cargo' 'git' 'clang')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgname-v$pkgver.tar.gz")
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$_version.tar.gz")
 sha256sums=('SKIP')
 
-# GitHub archives of tag saola-capture-vX.Y.Z unpack to
-# saola-capture-saola-capture-vX.Y.Z (repo name + full tag; the leading-"v" strip
-# GitHub applies to v-prefixed tags doesn't fire here).
-_srcdir="$pkgname-$pkgname-v$pkgver"
+# GitHub archives of tag vX.Y.Z unpack to skuggsja-X.Y.Z (repository name, then
+# the tag without its leading "v"). A prerelease keeps its hyphen there.
+_srcdir="$pkgname-$_version"
 
 prepare() {
   cd "$_srcdir"
@@ -42,6 +55,9 @@ build() {
 package() {
   cd "$_srcdir"
   install -Dm755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  # The alias other apps use to start this one: a relative link, so it
+  # resolves inside $pkgdir too.
+  ln -s "$pkgname" "$pkgdir/usr/bin/midgard-capture"
   install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
   install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
 }

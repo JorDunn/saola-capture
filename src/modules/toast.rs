@@ -2,7 +2,7 @@
 //! exact timing (PLAN.md Stage 6, task 2) — 440 px ink card, 26 px radius,
 //! a thumbnail in the 36 px icon tile, a 3 px terracotta life rule counting
 //! the card down, stack of at most 3 (the fourth replaces the oldest),
-//! hover pauses. Click spawns detached `saola-capture window edit <path>`
+//! hover pauses. Click spawns detached `skuggsja window edit <path>`
 //! (Stage 9's window process is still a stub — it prints and exits 0 — so
 //! this call site only has to *ask*, not depend on what answers).
 //!
@@ -245,7 +245,7 @@ pub struct ToastStack {
 pub enum Action {
     None,
     /// Spawn the editor on this path — `main.rs` turns this into the
-    /// detached `saola-capture window edit <path>` call.
+    /// detached `skuggsja window edit <path>` call.
     Open(PathBuf),
     /// **Stage 12.** Open the directory containing this path — `main.rs`
     /// turns this into a detached `xdg-open` on the parent directory. The
@@ -433,7 +433,7 @@ pub enum Message {
     /// The pointer left a card's `MouseArea`. Resumes that card only.
     Unhovered(u64),
     /// A card was clicked. `main.rs` turns the resulting [`Action::Open`]
-    /// into a detached `saola-capture window edit <path>` spawn.
+    /// into a detached `skuggsja window edit <path>` spawn.
     Clicked(u64),
 }
 
@@ -584,7 +584,7 @@ fn card_view(theme: &Theme, toast: &Toast, now: Instant) -> Element<'static, Mes
             .size(title_size)
             .color(text_primary),
         Space::new().width(Length::Fill),
-        text("saola-capture")
+        text("Midgard Capture")
             .font(body_font)
             .size(meta_size)
             .color(text_tertiary),

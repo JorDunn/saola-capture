@@ -1,4 +1,4 @@
-//! `saola-capture window [edit <path>]` — the separate-process app window
+//! `skuggsja window [edit <path>]` — the separate-process app window
 //! (PLAN.md Stage 9; Architecture: "a plain iced multi-window app ... on
 //! `Surface::Paper` as a regular niri toplevel. It is a D-Bus client of the
 //! daemon: capture buttons call the daemon and hide the window").
@@ -14,7 +14,7 @@
 //! desktop window (rounded, bordered, shadowed — `Surface::Paper`'s own
 //! chrome, §7), opened with plain `iced::application`, running in its own
 //! process (`main.rs::run_window` spawns it, or execs it directly for
-//! `saola-capture window`). It shares nothing with the daemon's event loop
+//! `skuggsja window`). It shares nothing with the daemon's event loop
 //! or state — every capture request crosses the same `io.nodetwo.Midgard.Capture1`
 //! bus every CLI verb already uses.
 //!
@@ -57,7 +57,7 @@
 //! **Reopening a window that isn't hidden-but-alive — it's flat out not
 //! running — is a separate story**, and is the `open` CLI verb / toast
 //! click / tray menu list PLAN.md's task 2 names. All three now funnel
-//! through spawning a fresh `saola-capture window [edit <path>]` process:
+//! through spawning a fresh `skuggsja window [edit <path>]` process:
 //! `OpenWindow` (`dbus.rs`, wired for real this stage) and the toast's own
 //! `spawn_editor` (`main.rs`, unchanged since Stage 6) both do this, and the
 //! future tray menu (Stage 12) gets it for free by calling `OpenWindow` the
@@ -104,7 +104,7 @@
 //!    numerals don't apply here the way they do on the overlay/toast.
 //! 5. Corners: `radii.window` (24px) on the outer chrome, `radii.pill` on
 //!    every button/toggle/segment — no sub-18px radius anywhere.
-//! 6. Zero serif — the "Saola Capture" header title is Sans, not Serif;
+//! 6. Zero serif — the "Midgard Capture" header title is Sans, not Serif;
 //!    this surface has no dialog title or section heading role to earn one.
 //! 7. No icons — same deliberate choice `modules::overlay` already made
 //!    (text pills read fine for a five-button surface; `src/icons.rs`
@@ -432,7 +432,7 @@ impl App {
 
     fn title(&self) -> String {
         match &self.view {
-            ViewState::Main => "Saola Capture".to_string(),
+            ViewState::Main => "Midgard Capture".to_string(),
             // A successful Save As (Stage 14) changes what `editor::
             // EditorState` itself considers "the" path, and the title bar
             // should track that rather than staying pinned to whatever
@@ -442,15 +442,15 @@ impl App {
             ViewState::Editor {
                 editor: Ok(state), ..
             } => {
-                format!("Saola Capture — {}", file_label(state.path()))
+                format!("Midgard Capture — {}", file_label(state.path()))
             }
             ViewState::Editor {
                 path,
                 editor: Err(_),
             } => {
-                format!("Saola Capture — {}", file_label(path))
+                format!("Midgard Capture — {}", file_label(path))
             }
-            ViewState::History(_) => "Saola Capture — History".to_string(),
+            ViewState::History(_) => "Midgard Capture — History".to_string(),
         }
     }
 
@@ -643,7 +643,7 @@ impl App {
                 // inventing solely for it — logged, not silently dropped.
                 if let Err(err) = crate::spawn_editor(&path) {
                     eprintln!(
-                        "saola-capture: window: could not open the editor for {}: {err}",
+                        "skuggsja: window: could not open the editor for {}: {err}",
                         path.display()
                     );
                 }
@@ -652,7 +652,7 @@ impl App {
             history::Action::OpenDir(path) => {
                 if let Err(err) = crate::open_containing_dir(&path) {
                     eprintln!(
-                        "saola-capture: window: could not open the folder containing {}: {err}",
+                        "skuggsja: window: could not open the folder containing {}: {err}",
                         path.display()
                     );
                 }

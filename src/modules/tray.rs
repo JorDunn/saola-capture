@@ -194,15 +194,20 @@ fn format_elapsed(elapsed: Duration) -> String {
 
 fn title_for(active: bool, elapsed: Option<Duration>) -> String {
     match (active, elapsed) {
-        (true, Some(elapsed)) => format!("Saola Capture — Recording {}", format_elapsed(elapsed)),
-        (true, None) => "Saola Capture — Recording".to_string(),
-        (false, _) => "Saola Capture".to_string(),
+        (true, Some(elapsed)) => format!("Midgard Capture — Recording {}", format_elapsed(elapsed)),
+        (true, None) => "Midgard Capture — Recording".to_string(),
+        (false, _) => "Midgard Capture".to_string(),
     }
 }
 
 // ---------------------------------------------------------------------
 // The item
 // ---------------------------------------------------------------------
+
+/// The item's `Id`. Tray hosts match on it (to hide or order items), so it is
+/// the app-id form of the Midgard naming rule: what the app does, never the
+/// program's own name (`skuggsja`).
+const ITEM_ID: &str = "io.nodetwo.Midgard.Capture";
 
 /// The served `org.kde.StatusNotifierItem` object. Holds the *same*
 /// [`SharedRecorder`] `dbus::serve` built for its own [`crate::dbus::
@@ -232,7 +237,7 @@ impl SniItem {
 
     #[zbus(property)]
     fn id(&self) -> String {
-        "saola-capture".to_string()
+        ITEM_ID.to_string()
     }
 
     #[zbus(property)]
@@ -297,14 +302,14 @@ impl SniItem {
     }
 
     /// SNI's primary interaction: raise the app window, the same thing the
-    /// tray menu's own "Open Saola Capture" row does
+    /// tray menu's own "Open Midgard Capture" row does
     /// ([`spawn_window_process`](crate::dbus::spawn_window_process)) — `x`/
     /// `y` are accepted (the spec's own screen-coordinates hint some hosts
     /// send) and ignored, the same posture `saola-panel::modules::tray::
     /// item::send_activate`'s doc comment documents for its own `(0, 0)`.
     async fn activate(&self, _x: i32, _y: i32) -> zbus::fdo::Result<()> {
         if let Err(err) = crate::dbus::spawn_window_process("main") {
-            eprintln!("saola-capture: daemon: tray Activate could not open the app window: {err}");
+            eprintln!("skuggsja: daemon: tray Activate could not open the app window: {err}");
         }
         Ok(())
     }
@@ -366,11 +371,12 @@ fn leaf_node(id: i32, label: &str, enabled: bool) -> RawMenuNode {
 /// The menu's whole content, as plain data — pure and unit-tested on its
 /// own, independent of the `RawMenuNode` wire wrapping [`root_node`] adds.
 /// PLAN.md Stage 12, task 1's own words: "menu: Stop recording / Open Saola
-/// Capture / Quit daemon", in that order.
+/// Capture / Quit daemon", in that order. The middle row now carries the
+/// Midgard name.
 fn menu_rows(recording: bool) -> [(i32, &'static str, bool); 3] {
     [
         (1, "Stop recording", recording),
-        (2, "Open Saola Capture", true),
+        (2, "Open Midgard Capture", true),
         (3, "Quit daemon", true),
     ]
 }
@@ -459,7 +465,7 @@ impl TrayMenu {
                 tokio::spawn(async move {
                     if let Err(err) = crate::dbus::stop_recording_now(&recorder).await {
                         eprintln!(
-                            "saola-capture: daemon: tray \"Stop recording\" could not stop: {err}"
+                            "skuggsja: daemon: tray \"Stop recording\" could not stop: {err}"
                         );
                     }
                 });
@@ -467,7 +473,7 @@ impl TrayMenu {
             2 => {
                 if let Err(err) = crate::dbus::spawn_window_process("main") {
                     eprintln!(
-                        "saola-capture: daemon: tray \"Open Saola Capture\" could not open the \
+                        "skuggsja: daemon: tray \"Open Midgard Capture\" could not open the \
                          app window: {err}"
                     );
                 }
@@ -476,7 +482,7 @@ impl TrayMenu {
                 Ok(()) => {}
                 Err(_) => {
                     eprintln!(
-                        "saola-capture: daemon: tray \"Quit daemon\" could not reach the \
+                        "skuggsja: daemon: tray \"Quit daemon\" could not reach the \
                          daemon's event loop"
                     );
                 }
@@ -529,12 +535,12 @@ async fn try_register(connection: &Connection) -> bool {
         .await
     {
         Ok(()) => {
-            eprintln!("saola-capture: daemon: tray item registered with {WATCHER_BUS_NAME}");
+            eprintln!("skuggsja: daemon: tray item registered with {WATCHER_BUS_NAME}");
             true
         }
         Err(err) => {
             eprintln!(
-                "saola-capture: daemon: no tray host answered yet ({err}) — will retry if one \
+                "skuggsja: daemon: no tray host answered yet ({err}) — will retry if one \
                  appears"
             );
             false
@@ -593,10 +599,10 @@ async fn watch_and_emit(item: InterfaceRef<SniItem>, recorder: SharedRecorder) {
 
         let emitter = item.signal_emitter();
         if let Err(err) = SniItem::new_icon(emitter).await {
-            eprintln!("saola-capture: daemon: could not emit the tray's NewIcon: {err}");
+            eprintln!("skuggsja: daemon: could not emit the tray's NewIcon: {err}");
         }
         if let Err(err) = SniItem::new_title(emitter).await {
-            eprintln!("saola-capture: daemon: could not emit the tray's NewTitle: {err}");
+            eprintln!("skuggsja: daemon: could not emit the tray's NewTitle: {err}");
         }
     }
 }
@@ -621,7 +627,7 @@ pub(crate) async fn install(
         recorder: recorder.clone(),
     };
     if let Err(err) = connection.object_server().at(ITEM_OBJECT_PATH, item).await {
-        eprintln!("saola-capture: daemon: could not export the tray item: {err}");
+        eprintln!("skuggsja: daemon: could not export the tray item: {err}");
         return;
     }
 
@@ -630,7 +636,7 @@ pub(crate) async fn install(
         events,
     };
     if let Err(err) = connection.object_server().at(MENU_OBJECT_PATH, menu).await {
-        eprintln!("saola-capture: daemon: could not export the tray menu: {err}");
+        eprintln!("skuggsja: daemon: could not export the tray menu: {err}");
         return;
     }
 
@@ -639,7 +645,7 @@ pub(crate) async fn install(
         .interface::<_, SniItem>(ITEM_OBJECT_PATH)
         .await
     else {
-        eprintln!("saola-capture: daemon: could not re-acquire the just-exported tray item");
+        eprintln!("skuggsja: daemon: could not re-acquire the just-exported tray item");
         return;
     };
 
@@ -746,17 +752,32 @@ mod tests {
     fn title_is_plain_when_idle_regardless_of_a_stray_elapsed_value() {
         assert_eq!(
             title_for(false, Some(Duration::from_secs(30))),
-            "Saola Capture"
+            "Midgard Capture"
         );
-        assert_eq!(title_for(false, None), "Saola Capture");
+        assert_eq!(title_for(false, None), "Midgard Capture");
     }
 
     #[test]
     fn title_names_the_elapsed_time_while_recording() {
         assert_eq!(
             title_for(true, Some(Duration::from_secs(75))),
-            "Saola Capture — Recording 1:15"
+            "Midgard Capture — Recording 1:15"
         );
+    }
+
+    /// Other programs match on the item's names, so the program's own name
+    /// must not reach them (see [`ITEM_ID`]).
+    #[test]
+    fn the_program_name_is_not_in_what_the_tray_item_serves() {
+        assert_eq!(ITEM_ID, "io.nodetwo.Midgard.Capture");
+        let program = env!("CARGO_PKG_NAME");
+        let labels = menu_rows(true).map(|(_, label, _)| label.to_string());
+        for served in [ITEM_ID.to_string(), title_for(true, None)]
+            .into_iter()
+            .chain(labels)
+        {
+            assert!(!served.to_lowercase().contains(program), "{served}");
+        }
     }
 
     // -- menu content -----------------------------------------------------
@@ -766,7 +787,7 @@ mod tests {
         let rows = menu_rows(false);
         assert_eq!(
             rows.map(|(_, label, _)| label),
-            ["Stop recording", "Open Saola Capture", "Quit daemon"]
+            ["Stop recording", "Open Midgard Capture", "Quit daemon"]
         );
         assert_eq!(rows.map(|(id, ..)| id), [1, 2, 3]);
     }
@@ -781,7 +802,7 @@ mod tests {
     fn open_and_quit_are_always_enabled() {
         for recording in [false, true] {
             let rows = menu_rows(recording);
-            assert!(rows[1].2, "Open Saola Capture, recording={recording}");
+            assert!(rows[1].2, "Open Midgard Capture, recording={recording}");
             assert!(rows[2].2, "Quit daemon, recording={recording}");
         }
     }

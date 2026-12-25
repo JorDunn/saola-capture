@@ -26,7 +26,7 @@
 //!
 //! - [`LogicalRect`] — **logical** (compositor) coordinates. This is what
 //!   niri's own IPC reports, what `slurp`/`grim` print, and therefore what
-//!   `saola-capture shot --region --geometry WxH+X+Y` means (CAPTURE-RESEARCH
+//!   `skuggsja shot --region --geometry WxH+X+Y` means (CAPTURE-RESEARCH
 //!   D2). On Jordan's laptop the single output is 2560×1600 physical at scale
 //!   1.5, i.e. 1706×1066 *logical*.
 //! - [`PixelRect`] — **physical** pixels, relative to the top-left of one
@@ -475,7 +475,7 @@ impl fmt::Display for CaptureError {
             }
             CaptureError::MissingGlobal(name) => write!(
                 f,
-                "the compositor does not support {name} — saola-capture needs it for screenshots"
+                "the compositor does not support {name} — skuggsja needs it for screenshots"
             ),
             CaptureError::Protocol(err) => write!(f, "Wayland protocol error: {err}"),
             CaptureError::NoOutputs => write!(f, "the compositor reported no outputs to capture"),
@@ -489,7 +489,7 @@ impl fmt::Display for CaptureError {
             ),
             CaptureError::UnsupportedFormat(format) => write!(
                 f,
-                "the compositor offered only shm buffer format {format}, which saola-capture \
+                "the compositor offered only shm buffer format {format}, which skuggsja \
                  cannot read"
             ),
             CaptureError::EmptyRegion => write!(

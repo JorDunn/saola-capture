@@ -74,12 +74,12 @@ const WAIT_POLL: Duration = Duration::from_millis(25);
 ///
 /// `warning` by default: ffmpeg's `info` level prints a full input/output
 /// dump per recording and its per-frame stats line is suppressed separately
-/// (`-nostats`). Set `SAOLA_CAPTURE_FFMPEG_LOGLEVEL=verbose` to get the lines
+/// (`-nostats`). Set `MIDGARD_CAPTURE_FFMPEG_LOGLEVEL=verbose` to get the lines
 /// that *prove* hardware encode — CAPTURE-RESEARCH §3.1's
 /// `Using VAAPI entrypoint VAEntrypointEncSlice (6).` — which is exactly how
 /// Stage 11's live verification was done.
 fn loglevel() -> String {
-    std::env::var("SAOLA_CAPTURE_FFMPEG_LOGLEVEL").unwrap_or_else(|_| "warning".to_string())
+    std::env::var("MIDGARD_CAPTURE_FFMPEG_LOGLEVEL").unwrap_or_else(|_| "warning".to_string())
 }
 
 // ---------------------------------------------------------------------
@@ -178,7 +178,7 @@ fn probe_encoder(device: &Path, encoder: VideoEncoder) -> bool {
     let started = Instant::now();
     let supported = run_probe(device, encoder);
     eprintln!(
-        "saola-capture: encode: probe {} on {} -> {} ({} ms)",
+        "skuggsja: encode: probe {} on {} -> {} ({} ms)",
         encoder,
         device.display(),
         if supported { "yes" } else { "no" },
@@ -224,7 +224,7 @@ fn run_probe(device: &Path, encoder: VideoEncoder) -> bool {
         Some(status) => status.success(),
         None => {
             eprintln!(
-                "saola-capture: encode: probing {} on {} timed out after {:?} — treating it as \
+                "skuggsja: encode: probing {} on {} timed out after {:?} — treating it as \
                  unsupported",
                 encoder,
                 device.display(),
@@ -254,7 +254,7 @@ pub fn choose_encoder(
         Some(path) if path.exists() => vec![path.to_path_buf()],
         Some(path) => {
             eprintln!(
-                "saola-capture: capture.toml: vaapi-device {} does not exist — probing every \
+                "skuggsja: capture.toml: vaapi-device {} does not exist — probing every \
                  /dev/dri/renderD* instead",
                 path.display()
             );
@@ -266,7 +266,7 @@ pub fn choose_encoder(
     let started = Instant::now();
     let choice = select_encoder(preset, &devices, probe_encoder)?;
     eprintln!(
-        "saola-capture: encode: {preset} preset resolved to {choice} ({} ms)",
+        "skuggsja: encode: {preset} preset resolved to {choice} ({} ms)",
         started.elapsed().as_millis()
     );
     Ok(choice)
@@ -307,7 +307,7 @@ impl FfmpegSink {
 
         let args = ffmpeg_args(spec, &choice, &loglevel());
         eprintln!(
-            "saola-capture: encode: ffmpeg {}",
+            "skuggsja: encode: ffmpeg {}",
             args.iter()
                 .map(|arg| arg.as_str())
                 .collect::<Vec<_>>()
@@ -499,7 +499,7 @@ impl EncoderSink for FfmpegSink {
         //    documented way — is impossible here: stdin *is* the video pipe.
         if status.is_none() {
             eprintln!(
-                "saola-capture: encode: ffmpeg did not exit within {FINISH_WAIT:?} of stdin \
+                "skuggsja: encode: ffmpeg did not exit within {FINISH_WAIT:?} of stdin \
                  closing — sending SIGINT"
             );
             send_sigint(&child);
@@ -508,7 +508,7 @@ impl EncoderSink for FfmpegSink {
 
         // 4. Give up gracefully.
         if status.is_none() {
-            eprintln!("saola-capture: encode: ffmpeg ignored SIGINT — killing it");
+            eprintln!("skuggsja: encode: ffmpeg ignored SIGINT — killing it");
             let _ = child.kill();
             status = child.wait().ok();
         }
@@ -555,7 +555,7 @@ impl Drop for FfmpegSink {
     fn drop(&mut self) {
         if self.child.is_some() {
             eprintln!(
-                "saola-capture: encode: dropping a live ffmpeg for {} — killing it",
+                "skuggsja: encode: dropping a live ffmpeg for {} — killing it",
                 self.path.display()
             );
         }
@@ -583,7 +583,7 @@ fn drain_stderr(stderr: std::process::ChildStderr, tail: &Mutex<VecDeque<String>
         if line.trim().is_empty() {
             continue;
         }
-        eprintln!("saola-capture: ffmpeg: {line}");
+        eprintln!("skuggsja: ffmpeg: {line}");
         if let Ok(mut tail) = tail.lock() {
             if tail.len() == STDERR_TAIL_LINES {
                 tail.pop_front();
@@ -677,7 +677,7 @@ mod tests {
     fn the_default_loglevel_is_quiet_but_overridable() {
         // Reads the process environment, never writes it — CLAUDE.md's
         // binding "never `std::env::set_var` in a test" rule.
-        match std::env::var("SAOLA_CAPTURE_FFMPEG_LOGLEVEL") {
+        match std::env::var("MIDGARD_CAPTURE_FFMPEG_LOGLEVEL") {
             Ok(value) => assert_eq!(loglevel(), value),
             Err(_) => assert_eq!(loglevel(), "warning"),
         }

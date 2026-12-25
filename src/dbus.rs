@@ -54,7 +54,7 @@
 //! PLAN.md Stage 3: "The CLI auto-spawns the daemon detached and retries
 //! once when the name is unowned." [`ensure_daemon_running`] is that logic:
 //! ask the bus daemon itself (`org.freedesktop.DBus`'s `NameHasOwner`)
-//! whether `io.nodetwo.Midgard.Capture1` is owned; if not, spawn `saola-capture
+//! whether `io.nodetwo.Midgard.Capture1` is owned; if not, spawn `skuggsja
 //! daemon` detached ([`spawn_daemon_detached`]) and poll briefly for
 //! ownership before giving up. This runs once, up front, in every CLI verb
 //! that needs the daemon (`shot` without `--no-daemon`, `record`,
@@ -904,7 +904,7 @@ impl CaptureService {
         let plan = plan_audio(request, &devices, &overrides, options.audio_offset);
 
         if let Some(warning) = plan.warning() {
-            eprintln!("saola-capture: daemon: audio: {warning}");
+            eprintln!("skuggsja: daemon: audio: {warning}");
             // Two different headlines for two different outcomes: the
             // recording lost its audio entirely, or it is recording something
             // other than exactly what was asked for (half of `--audio both`,
@@ -925,7 +925,7 @@ impl CaptureService {
                 .is_err()
             {
                 eprintln!(
-                    "saola-capture: daemon: could not raise the audio warning toast (channel \
+                    "skuggsja: daemon: could not raise the audio warning toast (channel \
                      full or the daemon's event loop is gone) — recording anyway"
                 );
             }
@@ -980,7 +980,7 @@ impl CaptureService {
 
         let cursor = CursorMode::from_cursor_option(options.cursor);
         eprintln!(
-            "saola-capture: daemon: recording {target} (cursor {cursor:?}, preset {}, {})",
+            "skuggsja: daemon: recording {target} (cursor {cursor:?}, preset {}, {})",
             options.preset,
             audio.summary()
         );
@@ -1018,7 +1018,7 @@ impl CaptureService {
                 return Err(why);
             }
         };
-        eprintln!("saola-capture: daemon: recording {format}");
+        eprintln!("skuggsja: daemon: recording {format}");
 
         // 5.
         let preset = EncodePreset::from_config(options.preset);
@@ -1080,7 +1080,7 @@ impl CaptureService {
         };
 
         eprintln!(
-            "saola-capture: daemon: recording to {}",
+            "skuggsja: daemon: recording to {}",
             sink.output_path().display()
         );
 
@@ -1193,7 +1193,7 @@ impl CaptureService {
                 let elapsed = state.elapsed(Instant::now()).unwrap_or_default();
                 let frames = written.load(Ordering::Relaxed);
                 eprintln!(
-                    "saola-capture: daemon: recording ended after {:.1} s ({outcome:?}) — \
+                    "skuggsja: daemon: recording ended after {:.1} s ({outcome:?}) — \
                      {frames} frame(s) encoded, {dropped} dropped",
                     elapsed.as_secs_f64()
                 );
@@ -1206,25 +1206,23 @@ impl CaptureService {
                 Ok(emitter) => match &result {
                     Ok(path) => {
                         if let Err(err) = CaptureService::recording_finished(&emitter, path).await {
-                            eprintln!(
-                                "saola-capture: daemon: could not emit RecordingFinished: {err}"
-                            );
+                            eprintln!("skuggsja: daemon: could not emit RecordingFinished: {err}");
                         }
                     }
                     Err(message) => {
                         if let Err(err) = CaptureService::error(&emitter, message).await {
-                            eprintln!("saola-capture: daemon: could not emit Error: {err}");
+                            eprintln!("skuggsja: daemon: could not emit Error: {err}");
                         }
                     }
                 },
                 Err(err) => {
-                    eprintln!("saola-capture: daemon: could not build a signal emitter: {err}")
+                    eprintln!("skuggsja: daemon: could not build a signal emitter: {err}")
                 }
             }
 
             match &result {
                 Err(message) => {
-                    eprintln!("saola-capture: daemon: recording failed: {message}");
+                    eprintln!("skuggsja: daemon: recording failed: {message}");
                     if events
                         .clone()
                         .try_send(DaemonEvent::RecordingFailed {
@@ -1233,7 +1231,7 @@ impl CaptureService {
                         .is_err()
                     {
                         eprintln!(
-                            "saola-capture: daemon: could not raise a toast for the failed \
+                            "skuggsja: daemon: could not raise a toast for the failed \
                              recording (channel full or the daemon's event loop is gone)"
                         );
                     }
@@ -1247,7 +1245,7 @@ impl CaptureService {
                         .is_err()
                     {
                         eprintln!(
-                            "saola-capture: daemon: could not raise a toast for the finished \
+                            "skuggsja: daemon: could not raise a toast for the finished \
                              recording (channel full or the daemon's event loop is gone) — \
                              {path} is still saved"
                         );
@@ -1316,7 +1314,7 @@ impl CaptureService {
         options: HashMap<String, OwnedValue>,
     ) -> zbus::fdo::Result<String> {
         eprintln!(
-            "saola-capture: daemon: Screenshot(kind={kind:?}, {} option(s))",
+            "skuggsja: daemon: Screenshot(kind={kind:?}, {} option(s))",
             options.len()
         );
 
@@ -1344,7 +1342,7 @@ impl CaptureService {
                 .is_err()
         {
             eprintln!(
-                "saola-capture: daemon: could not show the delay countdown (channel full or \
+                "skuggsja: daemon: could not show the delay countdown (channel full or \
                  the daemon's event loop is gone) — capturing anyway"
             );
         }
@@ -1367,13 +1365,13 @@ impl CaptureService {
         };
 
         let (saved, frame) = outcome.map_err(|err| {
-            eprintln!("saola-capture: daemon: Screenshot failed: {err}");
+            eprintln!("skuggsja: daemon: Screenshot failed: {err}");
             zbus::fdo::Error::Failed(err)
         })?;
 
         let path = saved.path.to_string_lossy().into_owned();
         if let Err(err) = Self::capture_taken(&emitter, &path, &kind).await {
-            eprintln!("saola-capture: daemon: could not emit CaptureTaken: {err}");
+            eprintln!("skuggsja: daemon: could not emit CaptureTaken: {err}");
         }
 
         // 128 px is generous headroom over the toast's 36 px icon tile
@@ -1390,7 +1388,7 @@ impl CaptureService {
             .is_err()
         {
             eprintln!(
-                "saola-capture: daemon: could not notify the flash/toast surfaces (channel \
+                "skuggsja: daemon: could not notify the flash/toast surfaces (channel \
                  full or the daemon's event loop is gone) — {path} is still saved"
             );
         }
@@ -1429,7 +1427,7 @@ impl CaptureService {
         options: HashMap<String, OwnedValue>,
     ) -> zbus::fdo::Result<()> {
         eprintln!(
-            "saola-capture: daemon: StartRecording(kind={kind:?}, {} option(s))",
+            "skuggsja: daemon: StartRecording(kind={kind:?}, {} option(s))",
             options.len()
         );
 
@@ -1459,7 +1457,7 @@ impl CaptureService {
         let started = match self.spin_up(connection, &options).await {
             Ok(started) => started,
             Err(why) => {
-                eprintln!("saola-capture: daemon: StartRecording failed: {why}");
+                eprintln!("skuggsja: daemon: StartRecording failed: {why}");
                 lock_recorder(&self.recorder).start_failed(why.clone());
                 return Err(zbus::fdo::Error::Failed(why));
             }
@@ -1509,7 +1507,7 @@ impl CaptureService {
         self.spawn_recording_tasks(runtime, connection.clone(), started, stop);
 
         if let Err(err) = Self::recording_started(&emitter, &kind).await {
-            eprintln!("saola-capture: daemon: could not emit RecordingStarted: {err}");
+            eprintln!("skuggsja: daemon: could not emit RecordingStarted: {err}");
         }
         Ok(())
     }
@@ -1529,7 +1527,7 @@ impl CaptureService {
     /// also calls — see that function's doc comment for why sharing it (not
     /// a menu-only shortcut) matters.
     async fn stop_recording(&self) -> zbus::fdo::Result<String> {
-        eprintln!("saola-capture: daemon: StopRecording()");
+        eprintln!("skuggsja: daemon: StopRecording()");
         stop_recording_now(&self.recorder)
             .await
             .map_err(zbus::fdo::Error::Failed)
@@ -1579,7 +1577,7 @@ impl CaptureService {
     /// caller (a CLI verb, the app window) is still owed the three doubles
     /// either way.
     async fn pick_color(&self) -> zbus::fdo::Result<(f64, f64, f64)> {
-        eprintln!("saola-capture: daemon: PickColor()");
+        eprintln!("skuggsja: daemon: PickColor()");
 
         let connection = match Connection::session().await {
             Ok(connection) => connection,
@@ -1593,7 +1591,7 @@ impl CaptureService {
         let (r, g, b) = crate::modules::picker::pick_color(&connection)
             .await
             .map_err(|err| {
-                eprintln!("saola-capture: daemon: PickColor failed: {err}");
+                eprintln!("skuggsja: daemon: PickColor failed: {err}");
                 zbus::fdo::Error::Failed(err.to_string())
             })?;
 
@@ -1604,7 +1602,7 @@ impl CaptureService {
             crate::storage::ClipboardOwner::ThisProcess,
         ) {
             eprintln!(
-                "saola-capture: daemon: picked {hex} but could not copy it to the clipboard: \
+                "skuggsja: daemon: picked {hex} but could not copy it to the clipboard: \
                  {err}"
             );
         }
@@ -1619,7 +1617,7 @@ impl CaptureService {
             .is_err()
         {
             eprintln!(
-                "saola-capture: daemon: could not show the swatch toast for {hex} (channel full \
+                "skuggsja: daemon: could not show the swatch toast for {hex} (channel full \
                  or the daemon's event loop is gone) — the color was still picked and copied"
             );
         }
@@ -1630,7 +1628,7 @@ impl CaptureService {
     /// `OpenWindow(mode s)` — `mode` is `"main"` or `"edit:<path>"` (see
     /// `cli::WindowAction::dbus_mode`, the sending side's own encoder).
     ///
-    /// **Real as of Stage 9**: spawns a detached `saola-capture window
+    /// **Real as of Stage 9**: spawns a detached `skuggsja window
     /// [edit <path>]` process — the same fire-and-forget shape
     /// [`spawn_daemon_detached`] (this file) and `main.rs`'s `spawn_editor`
     /// (the toast-click flow, unchanged since Stage 6) already use, for the
@@ -1649,7 +1647,7 @@ impl CaptureService {
     /// daemon tracking window-process liveness, which is more than this
     /// stage's task list asks for.
     async fn open_window(&self, mode: String) -> zbus::fdo::Result<()> {
-        eprintln!("saola-capture: daemon: OpenWindow(mode={mode:?})");
+        eprintln!("skuggsja: daemon: OpenWindow(mode={mode:?})");
         spawn_window_process(&mode).map_err(|err| {
             zbus::fdo::Error::Failed(format!("could not open the app window: {err}"))
         })
@@ -1777,7 +1775,7 @@ pub enum ServeOutcome {
 ///
 /// Deliberately **no `AllowReplacement`** (unlike the tray watcher, which
 /// legitimately might lose its name to a fuller desktop shell): exactly one
-/// `saola-capture daemon` should ever run, so `DoNotQueue` alone is enough
+/// `skuggsja daemon` should ever run, so `DoNotQueue` alone is enough
 /// — either we get it immediately, or somebody else already has it and we
 /// report that back to the caller rather than parking in the ownership
 /// queue.
@@ -1898,7 +1896,7 @@ pub enum ClientError {
     /// The daemon was spawned but never claimed the bus name within
     /// [`SPAWN_WAIT_BUDGET`] — a hung Wayland connection, a missing
     /// dependency crashing it on boot, etc. Actionable for the human: run
-    /// `saola-capture daemon` in a terminal and read what it prints.
+    /// `skuggsja daemon` in a terminal and read what it prints.
     DidNotStart,
 }
 
@@ -1910,7 +1908,7 @@ impl std::fmt::Display for ClientError {
             ClientError::DidNotStart => write!(
                 f,
                 "started the daemon but it never claimed {SERVICE_NAME} — \
-                 run `saola-capture daemon` directly to see why"
+                 run `skuggsja daemon` directly to see why"
             ),
         }
     }
@@ -1960,7 +1958,7 @@ async fn name_has_owner(bus: &DBusProxy<'_>) -> Result<bool, ClientError> {
         .map_err(|err| ClientError::Bus(zbus::Error::from(err)))
 }
 
-/// Spawn `saola-capture daemon` detached from this process — not waited on,
+/// Spawn `skuggsja daemon` detached from this process — not waited on,
 /// stdio redirected to `/dev/null` so it doesn't inherit the CLI's
 /// terminal.
 ///
@@ -1985,7 +1983,7 @@ fn spawn_daemon_detached() -> Result<(), ClientError> {
     Ok(())
 }
 
-/// Spawn `saola-capture window [edit <path>]` detached —
+/// Spawn `skuggsja window [edit <path>]` detached —
 /// [`CaptureService::open_window`]'s real implementation (Stage 9). `mode`
 /// is the wire string `cli::WindowAction::dbus_mode` produces on the
 /// sending side (`"main"` or `"edit:<path>"`); this is that function's
@@ -1993,7 +1991,7 @@ fn spawn_daemon_detached() -> Result<(), ClientError> {
 /// code — the two ends of a D-Bus string argument only need to agree on its
 /// shape, not share a parser to do it.
 ///
-/// `pub(crate)` since **Stage 12**: the tray's "Open Saola Capture" menu
+/// `pub(crate)` since **Stage 12**: the tray's "Open Midgard Capture" menu
 /// item calls this directly with `"main"` — the same thing `OpenWindow`
 /// itself does, so the tray needs no D-Bus round trip to its own daemon to
 /// raise the window.

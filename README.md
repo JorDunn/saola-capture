@@ -1,27 +1,33 @@
-# Saola Capture
+# Skuggsja
 
-Saola Capture makes screenshots and video of the screen. Saola Capture runs on the niri compositor, in the Saola desktop environment.
+Skuggsja makes screenshots and video of the screen. Skuggsja runs on the niri compositor, in the Midgard desktop environment.
+
+The program and the package are called `skuggsja`. The package also installs `midgard-capture`, an alias for the program. Use the alias when another app starts this one: it stays the same if the program gets a new name.
+
+Up to version 0.1.0-dev.1 this project was called `saola-capture`. See "Moving from saola-capture" below.
 
 ## What this tool does
 
-- Saola Capture makes an image of the full screen, one region, or one window.
-- Saola Capture records video of the screen.
+- Skuggsja makes an image of the full screen, one region, or one window.
+- Skuggsja records video of the screen.
 - The edit tool can crop an image, draw lines, add text, and hide private content.
-- Saola Capture keeps a list of saved images and video files.
-- Saola Capture can get the color of one point on screen.
+- Skuggsja keeps a list of saved images and video files.
+- Skuggsja can get the color of one point on screen.
 - You can select the image format, the video format, and the audio device.
 
 ## Install
 
 ### Arch Linux package
 
-This gets the PKGBUILD file and builds the package.
+This gets the PKGBUILD file of the latest release and builds the package.
 
 ```sh
-cd /tmp
-curl -Lo PKGBUILD https://github.com/JorDunn/saola-capture/releases/download/saola-capture-v0.1.0/PKGBUILD
+mkdir -p ~/builds/skuggsja && cd ~/builds/skuggsja
+curl -fLO https://github.com/JorDunn/skuggsja/releases/latest/download/PKGBUILD
 makepkg -si
 ```
+
+Release tags are `v<version>`, such as `v0.1.0-dev.2`. A package version cannot contain a hyphen, so pacman shows that release as `0.1.0dev.2`. Use a release after 0.1.0-dev.1. The PKGBUILD files of the two releases before the rename do not build, because their package version contains a hyphen.
 
 ### Build from source code
 
@@ -31,11 +37,34 @@ These tools are needed: Rust 1.70 or later, ffmpeg, libwayland-dev, libxkbcommon
 cargo build --release
 ```
 
+The program is then `target/release/skuggsja`. `cargo install --path .` puts it in `~/.cargo/bin`. Only the Arch package makes the alias. To make it yourself, run `ln -s skuggsja ~/.cargo/bin/midgard-capture`.
+
+### Moving from saola-capture
+
+Skuggsja does not read the old names, and it does not move or remove anything. Do these steps by hand, once.
+
+1. Stop the old daemon: choose "Quit daemon" in its tray menu. If the old daemon keeps running, it answers the new commands too, because the D-Bus name is the same.
+
+2. Replace the old program.
+   - **Arch package:** build and install the new package with `makepkg -si`. When pacman says that `skuggsja` and `saola-capture` are in conflict and asks to remove the old one, answer yes. The default answer is no, and it cancels the install.
+   - **cargo install:** run `cargo uninstall saola-capture`, then install again.
+   - **A program in a checkout:** build again. The old `target/debug/saola-capture` or `target/release/saola-capture` stays there and still runs the old code, so delete it.
+
+3. Edit `~/.config/niri/config.kdl`. Change `saola-capture` to `skuggsja` in each key binding that starts it, and in the `spawn-at-startup` line. A binding with a full path, such as `~/Developer/saola-capture/target/debug/saola-capture`, needs the new program name at the end. The folder changes only if you rename the folder.
+
+4. Change `SAOLA_CAPTURE_FFMPEG_LOGLEVEL` to `MIDGARD_CAPTURE_FFMPEG_LOGLEVEL` where you set it.
+
+5. Change the name in your own scripts. The window title now starts with "Midgard Capture", not "Saola Capture", so change a niri window rule that matches on the title. The tray item's ID is now `io.nodetwo.Midgard.Capture`, not `saola-capture`.
+
+6. Start the new daemon with `skuggsja daemon`, or log in again.
+
+These stay the same: `~/.config/saola/capture.toml` and its settings, `$SAOLA_CONFIG_DIR`, the capture history in `~/.local/share/saola/capture`, your saved files, the D-Bus names, and the layer-shell namespaces (`saola-capture`, `saola-capture-overlay` and `saola-capture-countdown`).
+
 ## Configure
 
 Make a file at `~/.config/saola/capture.toml`.
 
-Each item below has a default value. A bad value prints a message. Saola Capture then uses the default value.
+Each item below has a default value. A bad value prints a message. Skuggsja then uses the default value.
 
 `save-dir` is the save folder for images. Default: the Captures folder.
 
@@ -69,7 +98,7 @@ video-preset = "hevc"
 
 hevc and av1 save Matroska; h264 saves MP4, ready for fast web playback. hevc and h264 use hardware encoding; av1 uses hardware encoding when ready, else software.
 
-`vaapi-device` names the render device for hardware encoding. Default: Saola Capture finds one on its own.
+`vaapi-device` names the render device for hardware encoding. Default: Skuggsja finds one on its own.
 
 ```toml
 vaapi-device = "/dev/dri/renderD128"
@@ -83,13 +112,13 @@ none records no audio; mic records the input device; system records the output d
 audio = "none"
 ```
 
-`audio-mic-source` names the input device. Default: Saola Capture finds one on its own.
+`audio-mic-source` names the input device. Default: Skuggsja finds one on its own.
 
 ```toml
 audio-mic-source = "alsa_input.example-mic"
 ```
 
-`audio-system-source` names the output device. Default: Saola Capture finds one on its own.
+`audio-system-source` names the output device. Default: Skuggsja finds one on its own.
 
 ```toml
 audio-system-source = "alsa_output.example-speakers.monitor"
@@ -129,46 +158,46 @@ copy = true
 
 ### Make an image
 
-Saola Capture makes an image of the full screen.
+Skuggsja makes an image of the full screen.
 
 ```sh
-saola-capture shot --fullscreen
+skuggsja shot --fullscreen
 ```
 
-Saola Capture shows a box on screen. Drag the box, then press Enter to keep it, or Escape to cancel.
+Skuggsja shows a box on screen. Drag the box, then press Enter to keep it, or Escape to cancel.
 
 ```sh
-saola-capture shot --region
+skuggsja shot --region
 ```
 
 This uses an exact position and size.
 
 ```sh
-saola-capture shot --region --geometry 640x480+100+100
+skuggsja shot --region --geometry 640x480+100+100
 ```
 
 This is for the active window.
 
 ```sh
-saola-capture shot --window
+skuggsja shot --window
 ```
 
-Saola Capture makes an image of one window, named by its window ID.
+Skuggsja makes an image of one window, named by its window ID.
 
 ```sh
-saola-capture shot --window --window-id 42
+skuggsja shot --window --window-id 42
 ```
 
-Saola Capture waits, then makes an image. This example waits 3 seconds.
+Skuggsja waits, then makes an image. This example waits 3 seconds.
 
 ```sh
-saola-capture shot --fullscreen --delay 3
+skuggsja shot --fullscreen --delay 3
 ```
 
 This example makes an image with the daemon off.
 
 ```sh
-saola-capture shot --fullscreen --no-daemon --format=webp --output=/tmp
+skuggsja shot --fullscreen --no-daemon --format=webp --output=/tmp
 ```
 
 ### Record video
@@ -176,63 +205,63 @@ saola-capture shot --fullscreen --no-daemon --format=webp --output=/tmp
 This records video.
 
 ```sh
-saola-capture record start
+skuggsja record start
 ```
 
 This command stops an active video capture.
 
 ```sh
-saola-capture record stop
+skuggsja record stop
 ```
 
 This toggles video capture on or off.
 
 ```sh
-saola-capture record toggle
+skuggsja record toggle
 ```
 
-Saola Capture shows a box on screen for the region to record.
+Skuggsja shows a box on screen for the region to record.
 
 ```sh
-saola-capture record start --region
+skuggsja record start --region
 ```
 
 This uses an exact position and size.
 
 ```sh
-saola-capture record start --region --geometry 640x480+100+100
+skuggsja record start --region --geometry 640x480+100+100
 ```
 
 This records one window, by ID.
 
 ```sh
-saola-capture record start --window --window-id 42
+skuggsja record start --window --window-id 42
 ```
 
 This example records with system audio.
 
 ```sh
-saola-capture record start --audio system
+skuggsja record start --audio system
 ```
 
 This turns audio off.
 
 ```sh
-saola-capture record start --audio none
+skuggsja record start --audio none
 ```
 
 This example records for 5 seconds, then saves nothing.
 
 ```sh
-saola-capture record start --dry-run
+skuggsja record start --dry-run
 ```
 
 ### Get a color
 
-Press the screen to select a point. Saola Capture puts the color on the clipboard.
+Press the screen to select a point. Skuggsja puts the color on the clipboard.
 
 ```sh
-saola-capture pick-color
+skuggsja pick-color
 ```
 
 ### Show the app window
@@ -240,13 +269,13 @@ saola-capture pick-color
 This command shows the main window.
 
 ```sh
-saola-capture window
+skuggsja window
 ```
 
 This command shows the edit tool for one image.
 
 ```sh
-saola-capture window edit ~/Pictures/Captures/Screenshot.webp
+skuggsja window edit ~/Pictures/Captures/Screenshot.webp
 ```
 
 ### Run the daemon
@@ -254,12 +283,12 @@ saola-capture window edit ~/Pictures/Captures/Screenshot.webp
 This starts the background service.
 
 ```sh
-saola-capture daemon
+skuggsja daemon
 ```
 
 ## Configure niri
 
-Add Saola Capture to niri.
+Add Skuggsja to niri.
 
 ### Install ffmpeg
 
@@ -274,9 +303,9 @@ sudo pacman -S ffmpeg
 Edit `~/.config/niri/config.kdl`. Add these three lines to the `binds` section:
 
 ```kdl
-Print hotkey-overlay-title="Screenshot (full screen)" { spawn "saola-capture" "shot" "--fullscreen"; }
-Mod+Shift+S hotkey-overlay-title="Screenshot (region)" { spawn "saola-capture" "shot" "--region"; }
-Mod+Shift+R hotkey-overlay-title="Record (toggle)" { spawn "saola-capture" "record" "toggle"; }
+Print hotkey-overlay-title="Screenshot (full screen)" { spawn "skuggsja" "shot" "--fullscreen"; }
+Mod+Shift+S hotkey-overlay-title="Screenshot (region)" { spawn "skuggsja" "shot" "--region"; }
+Mod+Shift+R hotkey-overlay-title="Record (toggle)" { spawn "skuggsja" "record" "toggle"; }
 ```
 
 ### Run the daemon at boot
@@ -284,30 +313,30 @@ Mod+Shift+R hotkey-overlay-title="Record (toggle)" { spawn "saola-capture" "reco
 Put this line by itself, not in binds.
 
 ```kdl
-spawn-at-startup "saola-capture" "daemon"
+spawn-at-startup "skuggsja" "daemon"
 ```
 
 ## Facts to know
 
 - The region box is for one screen only. You cannot select a region across two screens.
-- Saola Capture reads Wayland and PipeWire on its own. Saola Capture does not use the desktop portal protocol.
+- Skuggsja reads Wayland and PipeWire on its own. Skuggsja does not use the desktop portal protocol.
 - Notices show in a card for 5 seconds, then fade. A future project component will handle notices later.
 - The edit tool has no video support. To edit a recorded video, export it to a GIF or an animated WebP from the history screen. Or, use a different program.
 
-## How Saola Capture runs
+## How Skuggsja runs
 
-Saola Capture runs as two programs.
+Skuggsja runs as two programs.
 
 - The daemon handles image capture, video capture, on-screen elements (the region box, notices), the tray menu, and D-Bus messages. The daemon uses the iced library.
 - The app window shows the main screen, the edit tool, and the history screen. The app window is its own program. It starts when a command opens it.
 
 Each command (`shot`, `record`, `pick-color`, and more) sends a D-Bus message to the daemon. A command starts the daemon if it is not active.
 
-Saola Capture saves images to disk. Saola Capture puts them on the clipboard if `copy` is true. Saola Capture sends a message when a capture is done.
+Skuggsja saves images to disk. Skuggsja puts them on the clipboard if `copy` is true. Skuggsja sends a message when a capture is done.
 
 ## Work on the code
 
-This builds Saola Capture.
+This builds Skuggsja.
 
 ```sh
 cargo build
