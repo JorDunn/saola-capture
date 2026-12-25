@@ -1,6 +1,6 @@
 //! `PickColor` (PLAN.md Stage 16): the `pick-color` CLI verb and the app
 //! window's "Pick Color" button both end here, through
-//! `io.saola.Capture1`'s `PickColor` method (`dbus.rs::CaptureService::
+//! `io.nodetwo.Midgard.Capture1`'s `PickColor` method (`dbus.rs::CaptureService::
 //! pick_color`) — this module is that method's *implementation*, exactly as
 //! `dbus.rs`'s own doc comment already promised ("Stage 16 wires this to
 //! `modules/picker.rs`").
@@ -21,7 +21,7 @@
 //!
 //! `dbus.rs`'s `CaptureService::pick_color` stub was documented as
 //! `PickColor() -> (ddd)` — a plain 3-tuple of doubles — matching this
-//! crate's *own* `io.saola.Capture1` method signature. But **niri's**
+//! crate's *own* `io.nodetwo.Midgard.Capture1` method signature. But **niri's**
 //! `org.gnome.Shell.Screenshot.PickColor` does not return a bare `(ddd)`;
 //! `docs/research/2026-08-08-probes/input-tests/NOTES.md` (Test 4) recorded
 //! the real wire reply: `a{sv} 1 "color" (ddd) 0.215686 0.215686 0.215686` —
@@ -30,7 +30,7 @@
 //! every call (a signature mismatch at the D-Bus layer, not a Rust type
 //! error) — [`ShellScreenshotProxy::pick_color`] below declares the real
 //! `a{sv}` shape, and [`extract_rgb`] is the one place that unwraps it. This
-//! crate's *own* `io.saola.Capture1::PickColor() -> (ddd)` is unaffected —
+//! crate's *own* `io.nodetwo.Midgard.Capture1::PickColor() -> (ddd)` is unaffected —
 //! it is a different interface with a different (simpler, deliberately
 //! chosen) contract; only the niri-facing proxy needed the correction.
 //!
@@ -137,7 +137,7 @@ impl std::error::Error for PickColorError {}
 /// `async fn`, the same "a method may legitimately take a while" posture
 /// `Screenshot`'s interactive region and `StopRecording` already established,
 /// and for the same reason it is safe: zbus dispatches each served method on
-/// its own task, so nothing else on `io.saola.Capture1` blocks meanwhile.
+/// its own task, so nothing else on `io.nodetwo.Midgard.Capture1` blocks meanwhile.
 pub async fn pick_color(connection: &Connection) -> Result<(f64, f64, f64), PickColorError> {
     let proxy = ShellScreenshotProxy::new(connection)
         .await

@@ -6,7 +6,7 @@
 //!
 //! Stage 3 made the *plumbing* real — argument parsing (`cli.rs`),
 //! config-vs-flag resolution (`cli::CaptureOptions`/`cli::RecordOptions`),
-//! the `io.saola.Capture1` bus (`dbus.rs`), and the daemon's surfaceless
+//! the `io.nodetwo.Midgard.Capture1` bus (`dbus.rs`), and the daemon's surfaceless
 //! boot — while every capture backend stayed a stub.
 //!
 //! **Stage 5 made `shot` real**, both ways: `run_shot_in_process`
@@ -232,7 +232,7 @@ where
 
 /// Connects to the session bus and makes sure a daemon is there to answer
 /// — auto-spawning one, detached, and waiting briefly if
-/// `io.saola.Capture1` is currently unowned (PLAN.md Stage 3;
+/// `io.nodetwo.Midgard.Capture1` is currently unowned (PLAN.md Stage 3;
 /// `dbus::ensure_daemon_running`).
 async fn connect_to_daemon() -> Result<zbus::Connection, CliRunError> {
     let connection = zbus::Connection::session().await?;
@@ -1549,7 +1549,7 @@ enum Message {
     /// [`dbus::DaemonEvent::RecordingFailed`], forwarded through
     /// `dbus_worker_stream`. Raises a notice toast
     /// (`modules::toast::ToastStack::push_notice`); the matching
-    /// `io.saola.Capture1` `Error` signal was already emitted by the daemon's
+    /// `io.nodetwo.Midgard.Capture1` `Error` signal was already emitted by the daemon's
     /// recording supervisor, so this variant is purely the on-screen half.
     RecordingFailed(String),
     /// **Stage 12.** A recording ended cleanly and was saved —
@@ -1603,7 +1603,7 @@ enum ShutdownReason {
     /// `SIGTERM` or `SIGINT` arrived — the normal `systemctl stop`/Ctrl-C
     /// path once Stage 17 wires autostart.
     Signal,
-    /// `io.saola.Capture1` was already owned by another process —
+    /// `io.nodetwo.Midgard.Capture1` was already owned by another process —
     /// CLAUDE.md's single-instance rule: "a second `daemon` invocation
     /// exits cleanly when the name is taken."
     AlreadyRunning,
@@ -1645,7 +1645,7 @@ impl ShutdownReason {
     }
 }
 
-/// The D-Bus worker: connect to the session bus, claim `io.saola.Capture1`
+/// The D-Bus worker: connect to the session bus, claim `io.nodetwo.Midgard.Capture1`
 /// (or discover someone already has it), then hold the connection open for
 /// the rest of the daemon's life while forwarding `dbus.rs`'s
 /// [`dbus::DaemonEvent`]s into this daemon's own `Message` stream.

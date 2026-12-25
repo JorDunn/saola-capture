@@ -1,6 +1,6 @@
 //! The daemon-side SNI tray item — PLAN.md Stage 12, task 1/2/3's non-UI
 //! half: `org.kde.StatusNotifierItem` plus a small `com.canonical.dbusmenu`,
-//! served over the *same* `io.saola.Capture1` connection (`dbus::serve`
+//! served over the *same* `io.nodetwo.Midgard.Capture1` connection (`dbus::serve`
 //! spawns [`install`] once the bus name is claimed).
 //!
 //! # Why this module doesn't look like `flash`/`toast`/`overlay`/`countdown`
@@ -107,7 +107,7 @@ use crate::dbus::{DaemonEvent, SharedRecorder};
 /// Where the SNI item lives — the well-known-bus-name form of
 /// `RegisterStatusNotifierItem`'s argument (see `item.rs`'s module doc
 /// comment on the panel side for the registration-string quirk this
-/// sidesteps entirely): passing `io.saola.Capture1` itself as the argument
+/// sidesteps entirely): passing `io.nodetwo.Midgard.Capture1` itself as the argument
 /// means the watcher resolves the item to exactly this path, the protocol's
 /// own default, with no ambiguity to normalize.
 const ITEM_OBJECT_PATH: &str = "/StatusNotifierItem";

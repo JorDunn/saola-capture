@@ -1850,7 +1850,7 @@ impl fmt::Display for DryRunReport {
 ///   owner of recording state) to own;
 /// - its entire product is a *log*, which belongs on the terminal that asked
 ///   for it — routing it through D-Bus would mean either inventing a
-///   log-streaming method (the `io.saola.Capture1` surface is frozen) or
+///   log-streaming method (the `io.nodetwo.Midgard.Capture1` surface is frozen) or
 ///   telling the user to go read the daemon's journal;
 /// - it therefore cannot disturb a running daemon or a real recording, which
 ///   is exactly what you want from the command whose job is "prove the

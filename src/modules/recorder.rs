@@ -186,7 +186,7 @@ impl<H> RecorderState<H> {
         self.phase
     }
 
-    /// "Is a recording happening?" — the `io.saola.Capture1` `Recording`
+    /// "Is a recording happening?" — the `io.nodetwo.Midgard.Capture1` `Recording`
     /// property, and what `record toggle` branches on.
     ///
     /// **`Stopping` counts as active.** A toggle pressed during a stop must
