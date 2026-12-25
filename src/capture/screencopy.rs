@@ -202,21 +202,21 @@ fn to_rgba(
         let dst_start = dst_y.checked_mul(row_bytes)?;
         let dst_row = out.get_mut(dst_start..dst_start.checked_add(row_bytes)?)?;
 
-        for (s, d) in src_row.chunks_exact(4).zip(dst_row.chunks_exact_mut(4)) {
-            // Slice patterns rather than `s[0]`/`d[3]`: `chunks_exact(4)`
-            // guarantees the length, but CLAUDE.md's no-panic rule is about
-            // not *writing* indexing on runtime paths at all, so the
-            // guarantee is expressed as a pattern the compiler checks.
-            if let ([s0, s1, s2, _], [d0, d1, d2, d3]) = (s, d) {
-                let (r, g, b) = match layout {
-                    ShmLayout::Bgrx => (*s2, *s1, *s0),
-                    ShmLayout::Rgbx => (*s0, *s1, *s2),
-                };
-                *d0 = r;
-                *d1 = g;
-                *d2 = b;
-                *d3 = 0xff;
-            }
+        // `as_chunks` yields `[u8; 4]` arrays rather than slices, so the
+        // length is part of the type. These patterns always match, and no
+        // indexing is needed to reach a channel. `.0` is the whole chunks;
+        // `.1` would be a remainder, which is empty for a 4-byte pixel row.
+        let src_pixels = src_row.as_chunks::<4>().0;
+        let dst_pixels = dst_row.as_chunks_mut::<4>().0;
+        for ([s0, s1, s2, _], [d0, d1, d2, d3]) in src_pixels.iter().zip(dst_pixels) {
+            let (r, g, b) = match layout {
+                ShmLayout::Bgrx => (*s2, *s1, *s0),
+                ShmLayout::Rgbx => (*s0, *s1, *s2),
+            };
+            *d0 = r;
+            *d1 = g;
+            *d2 = b;
+            *d3 = 0xff;
         }
     }
 
@@ -1375,7 +1375,7 @@ mod tests {
         assert_eq!(pixel(&out, 3, 0, 0), [0, 0, 7, 0xff]);
         assert_eq!(pixel(&out, 3, 2, 1), [2, 1, 7, 0xff]);
         assert!(
-            out.chunks_exact(4).all(|p| p.last() == Some(&0xff)),
+            out.as_chunks::<4>().0.iter().all(|[_, _, _, a]| *a == 0xff),
             "alpha must be forced opaque — the X byte is not an alpha channel"
         );
     }
