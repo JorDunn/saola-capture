@@ -18,9 +18,8 @@ stage and says so in its handoff. A stale AGENTS.md is a bug.
 > **2026-12-25, issue #3**: the app is now `skuggsja`, with
 > `midgard-capture` as an alias (a symlink in the package).
 > `SAOLA_CAPTURE_FFMPEG_LOGLEVEL` is now `MIDGARD_CAPTURE_FFMPEG_LOGLEVEL`.
-> Release tags are `v<version>`; the old `saola-capture-v*` tags stay, and
-> `release-plz.yml` carries a bridge between the two until the release after
-> 0.1.0-dev.1 is out. The window title, the tray title and menu, the toast
+> Release tags are `v<version>` from 0.1.0-dev.2 on; the old
+> `saola-capture-v*` tags stay. The window title, the tray title and menu, the toast
 > label and the PipeWire stream say `Midgard Capture`, and the tray item's
 > `Id` is `io.nodetwo.Midgard.Capture`, because other programs can match on
 > these and the program's own name must not be in them. Nothing reads an old
